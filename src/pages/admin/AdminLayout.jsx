@@ -17,7 +17,8 @@ import {
   BookOpen,
   Globe,
   HeartHandshake,
-  Music
+  Music,
+  Flame
 } from "lucide-react";
 
 const AdminClock = () => {
@@ -115,6 +116,7 @@ export default function AdminLayout() {
         { to: "/admin/events", label: "Events", icon: CalendarDays },
         { to: "/admin/gallery", label: "Gallery", icon: Images },
         { to: "/admin/song-lyrics", label: "Song Lyrics", icon: Music },
+        { to: "/admin/prayer-points", label: "Prayer Points", icon: Flame },
         { to: "/admin/prayer-requests", label: "Prayer Requests", icon: HandHeart },
         { to: "/admin/pastor-message", label: "Announcement", icon: MessageSquare },
         { to: "/admin/books", label: "Books", icon: BookOpen },
@@ -135,7 +137,7 @@ export default function AdminLayout() {
   ];
 
   return (
-    <div className="flex min-h-screen bg-[#f4efe7] text-slate-900">
+    <div className="flex min-h-screen bg-[#f4efe7] text-slate-900 [--admin-sidebar-width:0px] md:[--admin-sidebar-width:260px]">
       {/* Mobile Drawer Overlay */}
       {menuOpen && (
         <div

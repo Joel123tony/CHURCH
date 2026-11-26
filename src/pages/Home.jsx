@@ -114,28 +114,28 @@ export default function Home() {
       const selectors = [];
       if (styles.backgroundColor) {
         selectors.push(`.cms-sec-${id} { background-color: ${styles.backgroundColor} !important; }`);
-        selectors.push(`.cms-sec-${id} section, .cms-sec-${id} footer { background-color: ${styles.backgroundColor} !important; }`);
-        selectors.push(`.cms-sec-${id} .bg-primary, .cms-sec-${id} .bg-cream { background-color: ${styles.backgroundColor} !important; }`);
+        selectors.push(`.cms-sec-${id} section:not(.prayer-points-card), .cms-sec-${id} footer { background-color: ${styles.backgroundColor} !important; }`);
+        selectors.push(`.cms-sec-${id} .bg-primary, .cms-sec-${id} .bg-cream:not(.prayer-points-card) { background-color: ${styles.backgroundColor} !important; }`);
       }
       if (styles.textColor) {
-        selectors.push(`.cms-sec-${id} { color: ${styles.textColor} !important; }`);
-        selectors.push(`.cms-sec-${id} section, .cms-sec-${id} footer { color: ${styles.textColor} !important; }`);
-        selectors.push(`.cms-sec-${id} p { color: ${styles.textColor} !important; }`);
+        selectors.push(`.cms-sec-${id}:not(.prayer-points-card) { color: ${styles.textColor} !important; }`);
+        selectors.push(`.cms-sec-${id} section:not(.prayer-points-card), .cms-sec-${id} footer { color: ${styles.textColor} !important; }`);
+        selectors.push(`.cms-sec-${id} p:not(.prayer-points-card *) { color: ${styles.textColor} !important; }`);
       }
       if (styles.headingColor) {
-        selectors.push(`.cms-sec-${id} h1, .cms-sec-${id} h2, .cms-sec-${id} h3, .cms-sec-${id} h4 { color: ${styles.headingColor} !important; }`);
+        selectors.push(`.cms-sec-${id} h1:not(.prayer-points-card *), .cms-sec-${id} h2:not(.prayer-points-card *), .cms-sec-${id} h3:not(.prayer-points-card *), .cms-sec-${id} h4:not(.prayer-points-card *) { color: ${styles.headingColor} !important; }`);
       }
       if (styles.paragraphColor) {
-        selectors.push(`.cms-sec-${id} p { color: ${styles.paragraphColor} !important; }`);
+        selectors.push(`.cms-sec-${id} p:not(.prayer-points-card *) { color: ${styles.paragraphColor} !important; }`);
       }
       if (styles.linkColor) {
-        selectors.push(`.cms-sec-${id} a { color: ${styles.linkColor} !important; }`);
+        selectors.push(`.cms-sec-${id} a:not(.prayer-points-card *) { color: ${styles.linkColor} !important; }`);
       }
       if (styles.cardBg) {
-        selectors.push(`.cms-sec-${id} .bg-white, .cms-sec-${id} .bg-\\[\\#F4EFE7\\]\\/40, .cms-sec-${id} .bg-\\[\\#f4efe7\\] { background-color: ${styles.cardBg} !important; }`);
+        selectors.push(`.cms-sec-${id} .bg-white:not(.prayer-points-card *), .cms-sec-${id} .bg-\\[\\#F4EFE7\\]\\/40:not(.prayer-points-card *), .cms-sec-${id} .bg-\\[\\#f4efe7\\]:not(.prayer-points-card *) { background-color: ${styles.cardBg} !important; }`);
       }
       if (styles.cardTextColor) {
-        selectors.push(`.cms-sec-${id} .bg-white *, .cms-sec-${id} .bg-\\[\\#F4EFE7\\]\\/40 *, .cms-sec-${id} .bg-\\[\\#f4efe7\\] * { color: ${styles.cardTextColor} !important; }`);
+        selectors.push(`.cms-sec-${id} .bg-white:not(.prayer-points-card *) *:not(.prayer-points-card *), .cms-sec-${id} .bg-\\[\\#F4EFE7\\]\\/40 *:not(.prayer-points-card *), .cms-sec-${id} .bg-\\[\\#f4efe7\\] *:not(.prayer-points-card *) { color: ${styles.cardTextColor} !important; }`);
       }
       if (styles.cardBorderColor) {
         selectors.push(`.cms-sec-${id} .border { border-color: ${styles.cardBorderColor} !important; }`);

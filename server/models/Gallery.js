@@ -24,6 +24,21 @@ const gallerySchema = new mongoose.Schema(
       required: true,
     },
 
+    originalUrl: {
+      type: String,
+      default: null,
+    },
+
+    originalName: {
+      type: String,
+      default: null,
+    },
+
+    format: {
+      type: String,
+      default: null,
+    },
+
     public_id: {
       type: String,
       required: true,

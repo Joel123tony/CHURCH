@@ -38,6 +38,28 @@ body {
   overflow-x: clip;
 }
 
+/* =========================================================
+   ADMIN MODAL BACKDROP & OVERLAY
+   Constrained to the main content area, leaving the admin
+   sidebar undimmed and fully visible on desktop.
+   ========================================================= */
+.admin-modal-backdrop,
+.admin-modal-overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+}
+
+@media (min-width: 768px) {
+  .admin-modal-backdrop,
+  .admin-modal-overlay {
+    left: var(--admin-sidebar-width, 260px);
+  }
+}
+
 .admin-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: rgba(239, 191, 4, 0.65) rgba(255, 255, 255, 0.08);
@@ -84,6 +106,25 @@ body {
 
 .resources-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #D4AF37;
+}
+
+/* Events Scrollbar (Compact, unobtrusive) */
+.events-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+.events-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+.events-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.events-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+}
+.events-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.45);
 }
 
 .container-custom {
@@ -566,42 +607,95 @@ body {
   }
 }
 
+/* ==========================================================================
+   PRAYER POINTS CARD - THEME COLORS (FORCE BURGUNDY)
+   ========================================================================== */
+#hero .prayer-points-card,
+.prayer-points-card,
+.cms-sec-hero .prayer-points-card {
+  color: #1E293B;
+}
+
+#hero .prayer-points-card h2,
+#hero .prayer-points-card .prayer-points-main-heading,
+.cms-sec-hero .prayer-points-card h2,
+.cms-sec-hero .prayer-points-card .prayer-points-main-heading,
+.prayer-points-card h2,
+.prayer-points-card .prayer-points-main-heading {
+  color: #54091b !important;
+}
+
+#hero .prayer-points-card h4,
+#hero .prayer-points-card .prayer-point-title,
+.cms-sec-hero .prayer-points-card h4,
+.cms-sec-hero .prayer-points-card .prayer-point-title,
+.prayer-points-card h4,
+.prayer-points-card .prayer-point-title {
+  color: #54091b !important;
+}
+
+#hero .prayer-points-card h3,
+.cms-sec-hero .prayer-points-card h3,
+.prayer-points-card h3 {
+  color: #54091b !important;
+}
+
+#hero .prayer-points-card .prayer-point-title:hover,
+.prayer-points-card .prayer-point-title:hover,
+#hero .prayer-points-card .group\/item:hover .prayer-point-title,
+.prayer-points-card .group\/item:hover .prayer-point-title {
+  color: #54091b !important;
+}
+
 /* Timeline Scrollbar */
-.timeline-container {
-  overflow-y: auto;
-  scrollbar-width: thin;
-  /* Firefox */
-  scrollbar-color: #531B24 #F5F3EF;
+@media (max-width: 1023px) {
+  .timeline-container {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .timeline-container::-webkit-scrollbar {
+    display: none;
+  }
 }
 
-/* Chrome / Edge / Safari */
-.timeline-container::-webkit-scrollbar {
-  width: 8px;
-}
+@media (min-width: 1024px) {
+  .timeline-container {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    /* Firefox */
+    scrollbar-color: #531B24 #F5F3EF;
+  }
 
-.timeline-container::-webkit-scrollbar-track {
-  background: #F5F3EF;
-  border-radius: 999px;
-  margin: 6px 0;
-}
+  /* Chrome / Edge / Safari */
+  .timeline-container::-webkit-scrollbar {
+    width: 6px;
+    display: block;
+  }
 
-.timeline-container::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg,
-      #531B24,
-      #6B1F34);
-  border-radius: 999px;
-  border: 2px solid #F5F3EF;
-  transition: all .25s ease;
-}
+  .timeline-container::-webkit-scrollbar-track {
+    background: #F5F3EF;
+    border-radius: 999px;
+    margin: 4px 0;
+  }
 
-.timeline-container::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg,
-      #D4AF37,
-      #C89B1D);
-}
+  .timeline-container::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg,
+        #531B24,
+        #6B1F34);
+    border-radius: 999px;
+    border: 1px solid #F5F3EF;
+    transition: all .25s ease;
+  }
 
-.timeline-container::-webkit-scrollbar-corner {
-  background: transparent;
+  .timeline-container::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg,
+        #D4AF37,
+        #C89B1D);
+  }
+
+  .timeline-container::-webkit-scrollbar-corner {
+    background: transparent;
+  }
 }
 
 @keyframes bounceHorizontal {
@@ -620,4 +714,48 @@ body {
 
 .animate-bounce-horizontal {
   animation: bounceHorizontal 1s infinite;
+}
+
+/* =========================================================
+   CELEBRATION SPOTLIGHT CAROUSEL ANIMATIONS
+   GPU-accelerated slide and subtle fade transitions with
+   prefers-reduced-motion accessibility support.
+   ========================================================= */
+@keyframes celebrationSlideNext {
+  0% {
+    opacity: 0;
+    transform: translateX(32px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes celebrationSlidePrev {
+  0% {
+    opacity: 0;
+    transform: translateX(-32px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.celebration-slide-next {
+  animation: celebrationSlideNext 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.celebration-slide-prev {
+  animation: celebrationSlidePrev 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celebration-slide-next,
+  .celebration-slide-prev {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
 }

@@ -1,99 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState, memo } from "react";
-import API from "../api/axios";
+import React, { memo } from "react";
 import { useLanguage } from "../context/LanguageContext";
+import PrayerPointsHero from "./PrayerPointsHero";
+import ErrorBoundary from "./ErrorBoundary";
 
-const Hero = memo(function Hero({ initialVideo, waitForData }) {
+const Hero = memo(function Hero() {
   const { t } = useLanguage();
-
-  const [video, setVideo] = useState(() => {
-    if (initialVideo) {
-      return {
-        videoId: initialVideo.videoId || "",
-        title: initialVideo.title || "",
-        live: Boolean(initialVideo.live),
-      };
-    }
-    return { videoId: "", title: "", live: false };
-  });
-
-  const [loading, setLoading] = useState(() => !initialVideo);
-  const intervalRef = useRef(null);
-  const observerRef = useRef(null);
-
-  const iframeCallbackRef = useCallback((node) => {
-    if (observerRef.current) {
-      observerRef.current.disconnect();
-      observerRef.current = null;
-    }
-
-    if (node) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (node.contentWindow) {
-              const action = entry.isIntersecting ? "playVideo" : "pauseVideo";
-              node.contentWindow.postMessage(
-                JSON.stringify({ event: "command", func: action, args: "" }),
-                "*"
-              );
-            }
-          });
-        },
-        { threshold: 0.1 }
-      );
-
-      observer.observe(node);
-      observerRef.current = observer;
-    }
-  }, []);
-
-  const fetchYoutubeVideo = useCallback(async () => {
-    try {
-      const res = await API.get("/youtube");
-      const data = res?.data || {};
-
-      setVideo((prev) => {
-        const newVideoId = data?.videoId || "";
-        const newTitle = data?.title || "";
-        const newLive = Boolean(data?.live);
-        if (prev.videoId === newVideoId && prev.title === newTitle && prev.live === newLive) {
-          return prev;
-        }
-        return { videoId: newVideoId, title: newTitle, live: newLive };
-      });
-    } catch {
-      setVideo((prev) => {
-        if (prev.videoId === "" && prev.title === "") return prev;
-        return { videoId: "", title: "", live: false };
-      });
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (initialVideo) {
-      setVideo({
-        videoId: initialVideo.videoId || "",
-        title: initialVideo.title || "",
-        live: Boolean(initialVideo.live),
-      });
-      setLoading(false);
-    } else {
-      if (!waitForData) {
-        void fetchYoutubeVideo();
-      }
-    }
-
-    if (intervalRef.current) clearInterval(intervalRef.current);
-
-    intervalRef.current = setInterval(() => {
-      if (waitForData && !initialVideo) return;
-      void fetchYoutubeVideo();
-    }, 60000);
-
-    return () => clearInterval(intervalRef.current);
-  }, [fetchYoutubeVideo, initialVideo, waitForData]);
 
   return (
     <section id="hero" className="py-16 text-white bg-[#54091b]">
@@ -108,71 +19,9 @@ const Hero = memo(function Hero({ initialVideo, waitForData }) {
           </p>
         </div>
 
-        <div className="group min-w-0 rounded-3xl bg-cream p-4 shadow-2xl transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-3xl">
-          <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black">
-            {loading ? (
-              <div className="absolute inset-0 flex items-center justify-center bg-white">
-                <p className="font-semibold text-gray-500">{t("Loading...")}</p>
-              </div>
-            ) : !video.videoId ? (
-              <div className="absolute inset-0 flex items-center justify-center bg-white">
-                <p className="font-semibold text-gray-500">{t("Offline")}</p>
-              </div>
-            ) : (
-              <>
-                <iframe
-                  ref={iframeCallbackRef}
-                  className="absolute left-0 top-0 h-full w-full"
-                  src={`https://www.youtube.com/embed/${video.videoId}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${typeof window !== 'undefined' ? encodeURIComponent(window.location.origin) : ''}`}
-                  title={video.title || "YouTube Video"}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                />
-                {video.live && (
-                  <div className="pointer-events-none absolute top-3 right-3 z-10 flex items-center gap-1.5 rounded-full bg-red-600/90 px-3 py-1 backdrop-blur-sm shadow-md">
-                    <span className="relative flex h-2.5 w-2.5">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
-                    </span>
-                    <span className="text-xs font-bold tracking-wider text-white">LIVE</span>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-
-          <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <span className="font-bold text-primary text-center sm:text-left break-words flex items-center justify-center sm:justify-start gap-2">
-              {loading ? (
-                t("Checking Live Status...")
-              ) : video.live ? (
-                <>
-                  <span className="relative flex h-3 w-3">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
-                  </span>
-                  <span className="text-red-600">{t("LIVE NOW")}</span>
-                </>
-              ) : video.videoId ? (
-                `▶ ${t("Latest Sermon")}`
-              ) : (
-                t("Offline")
-              )}
-            </span>
-
-            <a
-              href={
-                video.videoId
-                  ? `https://www.youtube.com/watch?v=${video.videoId}`
-                  : "https://www.youtube.com/@MethodistChurchPadikuppam"
-              }
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full px-5 py-2 font-medium transition-opacity duration-200 text-center w-full sm:w-auto break-words bg-[#54091b] text-[#FFFFFF] hover:opacity-90"
-            >
-              {video.videoId ? `▶ ${t("Watch Video on YouTube")}` : t("Watch on YouTube")}
-            </a>
-          </div>
-        </div>
+        <ErrorBoundary>
+          <PrayerPointsHero />
+        </ErrorBoundary>
       </div>
     </section>
   );

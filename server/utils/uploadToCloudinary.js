@@ -13,6 +13,7 @@ export const uploadToCloudinary = async (filePath, options = {}) => {
     folder = "church",
     resource_type = "auto",
     public_id,
+    skipCompression = false,
     ...restOptions
   } = normalizedOptions;
 
@@ -32,25 +33,27 @@ export const uploadToCloudinary = async (filePath, options = {}) => {
     console.warn("Could not stat initial file:", e.message);
   }
 
-  // Local Compression Step (except for RAW/PDFs)
-  try {
-    if (resource_type === "image") {
-      const result = await compressImage(filePath);
-      finalFilePath = result.filePath;
-      originalSize = result.originalSize;
-      compressedSize = result.compressedSize;
-      isCompressed = result.isCompressed;
-    } else if (resource_type === "video") {
-      const result = await compressVideo(filePath);
-      finalFilePath = result.filePath;
-      originalSize = result.originalSize;
-      compressedSize = result.compressedSize;
-      isCompressed = result.isCompressed;
+  // Local Compression Step (except for RAW/PDFs or when skipCompression is requested)
+  if (!skipCompression) {
+    try {
+      if (resource_type === "image") {
+        const result = await compressImage(filePath);
+        finalFilePath = result.filePath;
+        originalSize = result.originalSize;
+        compressedSize = result.compressedSize;
+        isCompressed = result.isCompressed;
+      } else if (resource_type === "video") {
+        const result = await compressVideo(filePath);
+        finalFilePath = result.filePath;
+        originalSize = result.originalSize;
+        compressedSize = result.compressedSize;
+        isCompressed = result.isCompressed;
+      }
+    } catch (err) {
+      console.error("Compression error, proceeding with original:", err);
+      finalFilePath = filePath;
+      isCompressed = false;
     }
-  } catch (err) {
-    console.error("Compression error, proceeding with original:", err);
-    finalFilePath = filePath;
-    isCompressed = false;
   }
 
   // Explicit credentials passed directly to bypass missing environment or global config resets
@@ -84,9 +87,11 @@ export const uploadToCloudinary = async (filePath, options = {}) => {
 
     return {
       url: result.secure_url,
+      originalUrl: result.secure_url,
       optimized_url: result.secure_url,
       public_id: result.public_id,
       resource_type: result.resource_type,
+      format: result.format,
       folder: result.folder || folder,
       originalSize,
       compressedSize,

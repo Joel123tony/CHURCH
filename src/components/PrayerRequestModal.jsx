@@ -5,7 +5,7 @@ import { useAlert } from "../context/ConfirmContext";
 import { X, Loader2 } from "lucide-react";
 
 export default function PrayerRequestModal({ isOpen, onClose }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [request, setRequest] = useState("");
@@ -78,9 +78,9 @@ export default function PrayerRequestModal({ isOpen, onClose }) {
     } catch (err) {
       console.error("Prayer submit error:", err);
       alert({
-        title: "❌ Submit Failed",
-        message: "Failed to submit prayer request. Please try again.",
-        buttonText: "OK"
+        title: language === "ta" ? "❌ அனுப்ப முடியவில்லை" : "❌ Submit Failed",
+        message: language === "ta" ? "ஜெப விண்ணப்பத்தை அனுப்புவதில் தோல்வி. மீண்டும் முயற்சிக்கவும்." : "Failed to submit prayer request. Please try again.",
+        buttonText: language === "ta" ? "சரி" : "OK"
       });
     } finally {
       setLoading(false);

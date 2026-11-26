@@ -163,9 +163,21 @@ const CustomSelect = ({ value, options, onChange, isDark }) => {
 };
 
 export default function Bible() {
-  const { t } = useLanguage();
+  const [language, setLanguage] = useState(() => {
+    try {
+      const saved = localStorage.getItem("bible-page-language");
+      if (saved === "en" || saved === "ta") return saved;
+    } catch (e) {}
+    return "ta";
+  });
 
-  const [language, setLanguage] = useState("ta");
+  const handleLanguageChange = (newLang) => {
+    setLanguage(newLang);
+    try {
+      localStorage.setItem("bible-page-language", newLang);
+    } catch (e) {}
+    // Scoped strictly to Bible page
+  };
   const [fullBibleData, setFullBibleData] = useState({ en: null, ta: null });
   const [loading, setLoading] = useState(true);
 
@@ -796,8 +808,10 @@ export default function Bible() {
     setSelectedVerses([]);
   }, [selectedVerses, currentVerses, selectedBook, selectedChapter, language]);
 
+  const chapterLabel = language === "ta" ? "அதிகாரம்" : "Chapter";
+  const searchPlaceholder = language === "ta" ? "முழு வேதாகமத்தையும் தேடுங்கள்" : "Search the entire Bible";
   const bookOptions = useMemo(() => booksList.map(b => ({ value: b, label: getBookName(b, language) })), [booksList, language]);
-  const chapterOptions = useMemo(() => chaptersList.map(c => ({ value: c, label: `${t("Chapter")} ${c}` })), [chaptersList, t]);
+  const chapterOptions = useMemo(() => chaptersList.map(c => ({ value: c, label: `${chapterLabel} ${c}` })), [chaptersList, chapterLabel]);
 
   const isDark = isDarkMode;
   const bgMain = isDark ? "bg-[#0f172a]" : "bg-[#F8F4EC]";
@@ -822,7 +836,7 @@ export default function Bible() {
               <Search size={16} className={`absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors ${isDark ? 'text-gray-400 group-focus-within:text-[#D4AF37]' : 'text-[#54091b]/50 group-focus-within:text-[#54091b]'}`} />
               <input
                 type="text"
-                placeholder={t("Search the entire Bible...")}
+                placeholder={searchPlaceholder}
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 onKeyDown={handleKeyDown}
@@ -925,7 +939,7 @@ export default function Bible() {
             <CustomSelect value={selectedBook} options={bookOptions} onChange={handleBookChange} isDark={isDark} />
           </div>
           <div className={`font-black text-lg whitespace-nowrap px-1 ${isDark ? 'text-white' : 'text-[#54091b]'}`}>
-             {t("Chapter")} {selectedChapter}
+             {chapterLabel} {selectedChapter}
           </div>
         </div>
 
@@ -934,7 +948,7 @@ export default function Bible() {
           <Search size={16} className={`absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors ${isDark ? 'text-gray-400 group-focus-within:text-[#D4AF37]' : 'text-[#54091b]/50 group-focus-within:text-[#54091b]'}`} />
           <input
             type="text"
-            placeholder={t("Search the entire Bible...")}
+            placeholder={searchPlaceholder}
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -1050,7 +1064,7 @@ export default function Bible() {
                 <h2 className={`font-black tracking-tight flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-4 ${isDark ? 'text-white' : 'text-[#54091b]'}`}>
                   <span className="text-[24px] sm:text-5xl">{getBookName(selectedBook, language)}</span>
                   <span className="hidden sm:inline opacity-50">|</span>
-                  <span className="text-[18px] sm:text-5xl opacity-80 sm:opacity-100">{t("Chapter")} {selectedChapter}</span>
+                  <span className="text-[18px] sm:text-5xl opacity-80 sm:opacity-100">{chapterLabel} {selectedChapter}</span>
                 </h2>
                 <div className={`h-1 sm:h-1.5 w-16 sm:w-20 bg-[#D4AF37] mx-auto mt-6 sm:mt-8 rounded-full`}></div>
               </div>

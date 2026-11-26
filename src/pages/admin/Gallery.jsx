@@ -532,7 +532,7 @@ export default function Gallery() {
 
       {/* EDIT MODAL */}
       {editItem && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-[9999] p-4 animate-in fade-in">
+        <div className="admin-modal-backdrop bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
           <div className="bg-white rounded-xl shadow-xl w-full max-w-sm space-y-4 animate-in zoom-in-95 duration-200 overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-100 bg-slate-50/50">
               <h2 className="text-base font-bold text-slate-800">Edit Media Details</h2>

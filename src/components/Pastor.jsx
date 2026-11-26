@@ -74,7 +74,26 @@ const Pastor = memo(function Pastor({ initialPastors, waitForData }) {
   // Generate historical periods for the timeline
   const historicalPeriods = useMemo(() => {
     const periods = [];
+
+    // Include current pastor dynamically as latest timeline entry
+    if (currentPastor && currentPastor.joinedYear) {
+      periods.push({
+        _id: `${currentPastor._id}-current`,
+        pastorId: currentPastor._id,
+        name: currentPastor.name,
+        role: currentPastor.role || "Pastor",
+        joinedYear: currentPastor.joinedYear,
+        leftYear: null,
+        isCurrent: true,
+      });
+    }
+
     pastors.forEach(p => {
+      // Don't duplicate if p is the current pastor
+      if (currentPastor && (p._id === currentPastor._id || p.isCurrent)) {
+        return;
+      }
+
       if (p.serviceHistory && p.serviceHistory.length > 0) {
         p.serviceHistory.forEach(sh => {
           if (sh.leftYear) {
@@ -102,8 +121,12 @@ const Pastor = memo(function Pastor({ initialPastors, waitForData }) {
       }
     });
 
-    return periods.sort((a, b) => b.joinedYear - a.joinedYear);
-  }, [pastors]);
+    return periods.sort((a, b) => {
+      if (a.isCurrent) return -1;
+      if (b.isCurrent) return 1;
+      return b.joinedYear - a.joinedYear;
+    });
+  }, [pastors, currentPastor]);
 
   const filteredNameSuggestions = useMemo(() => {
     const query = searchName.trim().toLowerCase();
@@ -145,9 +168,9 @@ const Pastor = memo(function Pastor({ initialPastors, waitForData }) {
     return () => window.clearTimeout(timer);
   }, [showModal]);
 
-  const searchPastors = () => {
-    const sName = searchName.trim().toLowerCase();
-    const sYear = searchYear.trim();
+  const searchPastors = (overrideYear, overrideName) => {
+    const sName = (overrideName !== undefined ? overrideName : searchName).trim().toLowerCase();
+    const sYear = (overrideYear !== undefined ? String(overrideYear) : searchYear).trim();
 
     // If both empty, return all pastors
     if (!sName && !sYear) {
@@ -252,7 +275,7 @@ const Pastor = memo(function Pastor({ initialPastors, waitForData }) {
 
           <div className="grid gap-6 lg:grid-cols-4 lg:items-start">
             <div 
-              className="rounded-3xl p-8 shadow-xl transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl lg:col-span-3 flex flex-col justify-center lg:h-[400px] min-w-0"
+              className="rounded-3xl p-6 sm:p-7 lg:p-8 shadow-xl transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl lg:col-span-3 flex flex-col justify-between h-auto lg:h-[440px] min-w-0"
               style={{ background: "linear-gradient(180deg, #E7DAC3 0%, #DDD0B8 100%)" }}
             >
               {loading ? (
@@ -260,7 +283,7 @@ const Pastor = memo(function Pastor({ initialPastors, waitForData }) {
                   {t("Loading...")}
                 </div>
               ) : currentPastor ? (
-                <div className="grid items-center gap-8 md:grid-cols-2">
+                <div className="grid items-center gap-6 sm:gap-8 md:grid-cols-2">
                   <div className="relative flex items-center group/info transition-all duration-300">
                     {/* Left Gold Accent */}
                     <div 
@@ -270,28 +293,28 @@ const Pastor = memo(function Pastor({ initialPastors, waitForData }) {
 
                     <div className="w-full">
                       {/* Premium Heading */}
-                      <div className="mb-6 border-b border-[#D4AF37]/30 pb-3 relative overflow-hidden">
-                          <h3 className="text-[34px] font-[800] text-[#5B0E21] tracking-[-0.5px]">
+                      <div className="mb-4 sm:mb-5 border-b border-[#D4AF37]/30 pb-2.5 sm:pb-3 relative overflow-hidden">
+                          <h3 className="text-2xl sm:text-[28px] lg:text-[30px] font-[800] text-[#5B0E21] tracking-tight leading-tight">
                             {t("Current Pastor")}
                           </h3>
                         {/* Heading Underline Animation */}
                         <div className="absolute bottom-0 left-0 h-[2px] bg-[#D4AF37] w-0 transition-all duration-500 group-hover/info:w-full"></div>
                       </div>
 
-                      <div className="space-y-4">
+                      <div className="space-y-2.5 sm:space-y-3">
                         {/* Name Row */}
                         <div 
-                          className="flex items-center gap-4 rounded-[16px] px-[16px] py-[14px] transition-all duration-300 hover:translate-x-[6px] border border-white/40 hover:border-[#D4AF37] hover:shadow-[0_8px_18px_rgba(0,0,0,0.08)]"
+                          className="flex items-center gap-3 sm:gap-4 rounded-[14px] sm:rounded-[16px] px-3.5 sm:px-4 py-2 sm:py-2.5 transition-all duration-300 hover:translate-x-[6px] border border-white/40 hover:border-[#D4AF37] hover:shadow-[0_8px_18px_rgba(0,0,0,0.08)]"
                           style={{
                             background: "rgba(255,255,255,0.25)",
                             backdropFilter: "blur(8px)",
                           }}
                         >
                           <div>
-                            <p className="text-[12px] font-[700] tracking-[2px] uppercase text-[#8A6D58]">
+                            <p className="text-[11px] font-[700] tracking-[1.5px] uppercase text-[#8A6D58]">
                               {t("NAME")}
                             </p>
-                            <p className="text-[22px] font-[700] text-[#2F3545] leading-[1.2]">
+                            <p className="text-lg sm:text-[20px] font-[700] text-[#2F3545] leading-tight">
                               {currentPastor.name}
                             </p>
                           </div>
@@ -299,17 +322,17 @@ const Pastor = memo(function Pastor({ initialPastors, waitForData }) {
 
                         {/* Role Row */}
                         <div 
-                          className="flex items-center gap-4 rounded-[16px] px-[16px] py-[14px] transition-all duration-300 hover:translate-x-[6px] border border-white/40 hover:border-[#D4AF37] hover:shadow-[0_8px_18px_rgba(0,0,0,0.08)]"
+                          className="flex items-center gap-3 sm:gap-4 rounded-[14px] sm:rounded-[16px] px-3.5 sm:px-4 py-2 sm:py-2.5 transition-all duration-300 hover:translate-x-[6px] border border-white/40 hover:border-[#D4AF37] hover:shadow-[0_8px_18px_rgba(0,0,0,0.08)]"
                           style={{
                             background: "rgba(255,255,255,0.25)",
                             backdropFilter: "blur(8px)",
                           }}
                         >
                           <div>
-                            <p className="text-[12px] font-[700] tracking-[2px] uppercase text-[#8A6D58]">
+                            <p className="text-[11px] font-[700] tracking-[1.5px] uppercase text-[#8A6D58]">
                               {t("ROLE")}
                             </p>
-                            <p className="text-[22px] font-[700] text-[#2F3545] leading-[1.2]">
+                            <p className="text-lg sm:text-[20px] font-[700] text-[#2F3545] leading-tight">
                               {t(currentPastor.role)}
                             </p>
                           </div>
@@ -317,25 +340,25 @@ const Pastor = memo(function Pastor({ initialPastors, waitForData }) {
 
                         {/* Ministry Row */}
                         <div 
-                          className="flex items-center gap-4 rounded-[16px] px-[16px] py-[14px] transition-all duration-300 hover:translate-x-[6px] border border-white/40 hover:border-[#D4AF37] hover:shadow-[0_8px_18px_rgba(0,0,0,0.08)]"
+                          className="flex items-center gap-3 sm:gap-4 rounded-[14px] sm:rounded-[16px] px-3.5 sm:px-4 py-2 sm:py-2.5 transition-all duration-300 hover:translate-x-[6px] border border-white/40 hover:border-[#D4AF37] hover:shadow-[0_8px_18px_rgba(0,0,0,0.08)]"
                           style={{
                             background: "rgba(255,255,255,0.25)",
                             backdropFilter: "blur(8px)",
                           }}
                         >
                           <div>
-                            <p className="text-[12px] font-[700] tracking-[2px] uppercase text-[#8A6D58]">
+                            <p className="text-[11px] font-[700] tracking-[1.5px] uppercase text-[#8A6D58]">
                               {t("MINISTRY")}
                             </p>
-                            <p className="text-[22px] font-[700] text-[#2F3545] leading-[1.2]">
+                            <p className="text-lg sm:text-[20px] font-[700] text-[#2F3545] leading-tight">
                               {t("Serving for")} {serviceYears} {serviceYears === 1 ? t("Year") : t("Years")}
                             </p>
                           </div>
                         </div>
 
                         {/* Quote Section */}
-                        <div className="mt-[18px] flex items-start gap-3 pr-4">
-                          <p className="text-[15px] italic text-[#6B6B6B]">
+                        <div className="mt-2.5 sm:mt-3 flex items-start gap-2.5 pr-2">
+                          <p className="text-xs sm:text-sm italic text-[#6B6B6B] leading-relaxed">
                             {currentPastor.bio?.trim() ? t(currentPastor.bio) : t("Serving God's people with faith, love and prayer.")}
                           </p>
                         </div>
@@ -367,7 +390,7 @@ const Pastor = memo(function Pastor({ initialPastors, waitForData }) {
               )}
             </div>
 
-            <div className="flex flex-col min-w-0 rounded-3xl bg-[#d8cbb7] p-6 shadow-xl transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl lg:h-[400px]">
+            <div className="flex flex-col min-w-0 rounded-3xl bg-[#d8cbb7] p-6 shadow-xl transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl h-auto lg:h-[440px]">
               <div className="mb-6 flex rounded-full bg-[#54091b]/10 p-1 shrink-0">
                 <button
                   onClick={() => setActiveTab("search")}
@@ -454,8 +477,8 @@ const Pastor = memo(function Pastor({ initialPastors, waitForData }) {
                 </button>
                 </div>
               ) : (
-                <div className="timeline-container flex-none lg:flex-1 min-h-0 overflow-x-auto overflow-y-hidden lg:overflow-y-auto lg:overflow-x-hidden pb-4 lg:pb-0 lg:pr-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  <div className="relative flex flex-row lg:flex-col gap-6 lg:gap-0 min-w-max lg:min-w-0 pr-6 lg:pr-0">
+                <div className="timeline-container flex-none lg:flex-1 min-h-0 overflow-x-auto overflow-y-hidden lg:overflow-y-auto lg:overflow-x-hidden pb-4 lg:pb-0 lg:pr-2">
+                  <div className="relative flex flex-row lg:flex-col gap-6 lg:gap-0 min-w-max lg:min-w-0 pr-6 lg:pr-0 lg:py-1">
                     {/* The Timeline Line */}
                     {historicalPeriods.length > 0 && (
                       <div className="absolute left-0 top-[11px] h-[2px] w-full lg:left-[11px] lg:top-0 lg:h-full lg:w-[2px] bg-[#54091b]/20 -translate-y-px lg:translate-y-0 lg:-translate-x-px pointer-events-none"></div>
@@ -463,7 +486,7 @@ const Pastor = memo(function Pastor({ initialPastors, waitForData }) {
                     
                     {historicalPeriods.length > 0 ? (
                       historicalPeriods.map(hp => (
-                        <div key={hp._id} className="relative flex flex-col lg:flex-row items-start lg:items-center group cursor-pointer w-[130px] lg:w-auto lg:h-[80px] shrink-0" onClick={() => { setSearchYear(String(hp.joinedYear)); searchPastors(); }}>
+                        <div key={hp._id} className="relative flex flex-col lg:flex-row items-start lg:items-center group cursor-pointer w-[130px] lg:w-auto lg:h-[80px] shrink-0" onClick={() => { setSearchYear(String(hp.joinedYear)); searchPastors(hp.joinedYear); }}>
                           <div className="flex items-center justify-center w-6 h-6 rounded-full border-[4px] border-[#d8cbb7] bg-[#54091b] shrink-0 z-10 transition-transform duration-300 group-hover:scale-125 group-hover:bg-[#441018]"></div>
                           <div className="mt-3 lg:mt-0 lg:ml-4 py-2 text-left">
                             <span className="font-bold text-[#54091b] text-sm block">{hp.joinedYear} - {hp.leftYear || t("Present")}</span>

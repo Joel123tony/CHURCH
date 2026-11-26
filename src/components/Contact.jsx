@@ -1,8 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import PrayerRequestModal from "./PrayerRequestModal";
-import DonationModal from "./DonationModal";
 import { useLanguage } from "../context/LanguageContext";
-import { HandCoins } from "lucide-react";
 
 import {
   FaFacebookF,
@@ -33,7 +31,27 @@ export default function Contact({ theme = "light" }) {
     ? "bg-[#F4EFE7] text-[#54091b] hover:bg-white"
     : "bg-white text-[#54091b]";
   const [showPrayerModal, setShowPrayerModal] = useState(false);
-  const [showDonationModal, setShowDonationModal] = useState(false);
+
+  useEffect(() => {
+    const checkHashAndEvents = () => {
+      if (window.location.hash === "#prayer-request") {
+        setShowPrayerModal(true);
+      }
+    };
+
+    const handleOpenPrayerModal = () => {
+      setShowPrayerModal(true);
+    };
+
+    checkHashAndEvents();
+    window.addEventListener("hashchange", checkHashAndEvents);
+    window.addEventListener("openPrayerRequestModal", handleOpenPrayerModal);
+
+    return () => {
+      window.removeEventListener("hashchange", checkHashAndEvents);
+      window.removeEventListener("openPrayerRequestModal", handleOpenPrayerModal);
+    };
+  }, []);
 
   return (
     <>
@@ -45,8 +63,11 @@ export default function Contact({ theme = "light" }) {
             </h2>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 lg:gap-5">
-            <div className={`flex flex-col h-full rounded-3xl p-5 transition-all duration-300 hover:-translate-y-1 sm:p-6 ${cardBg}`}>
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div
+              id="visit-us"
+              className={`flex flex-col h-full rounded-3xl p-5 transition-all duration-300 hover:-translate-y-1 sm:p-6 ${cardBg}`}
+            >
               <div className={`mb-4 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${iconBox}`}>
                 <FaMapMarkerAlt size={18} />
               </div>
@@ -73,7 +94,10 @@ export default function Contact({ theme = "light" }) {
               </button>
             </div>
 
-            <div className={`flex flex-col h-full rounded-3xl p-5 transition-all duration-300 hover:-translate-y-1 sm:p-6 ${cardBg}`}>
+            <div
+              id="email-us"
+              className={`flex flex-col h-full rounded-3xl p-5 transition-all duration-300 hover:-translate-y-1 sm:p-6 ${cardBg}`}
+            >
               <div className={`mb-4 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${iconBox}`}>
                 <FaEnvelope size={18} />
               </div>
@@ -83,13 +107,13 @@ export default function Contact({ theme = "light" }) {
               </h3>
 
               <p className={`flex-grow break-words leading-[1.7] text-sm sm:text-[15px] max-w-[280px] ${cardText}`}>
-                <span className="font-semibold">methodistchurch1975@gmail.com</span>
+                <span className="font-semibold">mtcpadikuppam@gmail.com</span>
                 <br /><br />
                 {t("Reach out to us for prayer requests, ministry inquiries, or any questions. We're happy to hear from you.")}
               </p>
 
               <a
-                href="mailto:methodistchurch1975@gmail.com"
+                href="mailto:mtcpadikuppam@gmail.com"
                 className={`mt-8 relative overflow-hidden inline-flex w-full sm:w-auto items-center justify-center rounded-xl px-5 py-3 text-sm font-bold transition-all duration-300 sm:mt-auto sm:px-6 sm:text-[15px] group/btn ${actionBtn}`}
               >
                 <span className="relative z-10 flex items-center gap-2">
@@ -98,7 +122,10 @@ export default function Contact({ theme = "light" }) {
               </a>
             </div>
 
-            <div className={`flex flex-col h-full rounded-3xl p-5 transition-all duration-300 hover:-translate-y-1 sm:p-6 ${cardBg}`}>
+            <div
+              id="prayer-request"
+              className={`flex flex-col h-full rounded-3xl p-5 transition-all duration-300 hover:-translate-y-1 sm:p-6 scroll-mt-24 ${cardBg}`}
+            >
               <div className={`mb-4 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${iconBox}`}>
                 <FaPrayingHands size={18} />
               </div>
@@ -119,30 +146,6 @@ export default function Contact({ theme = "light" }) {
               >
                 <span className="relative z-10 flex items-center gap-2">
                   {t("Request To Pray")}
-                </span>
-              </button>
-            </div>
-
-            <div className={`group flex flex-col h-full rounded-3xl p-5 transition-all duration-300 hover:-translate-y-1 sm:p-6 ${cardBg}`}>
-              <div className={`mb-4 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${iconBox}`}>
-                <HandCoins size={24} />
-              </div>
-
-              <h3 className={`mb-4 text-lg sm:text-xl font-bold ${cardHeading}`}>
-                {t("Support Our Ministry")}
-              </h3>
-
-              <p className={`flex-grow leading-[1.7] text-sm sm:text-[15px] max-w-[280px] ${cardText}`}>
-                {t("Your generous giving helps support worship services, outreach programs, church maintenance, and community ministries.")} <br /><br />
-                {t("Thank you for partnering with us.")}
-              </p>
-
-              <button
-                onClick={() => setShowDonationModal(true)}
-                className={`mt-8 relative overflow-hidden inline-flex w-full sm:w-auto items-center justify-center rounded-xl px-5 py-3 text-sm font-bold transition-all duration-300 sm:mt-auto sm:px-6 sm:text-[15px] group/btn ${actionBtn}`}
-              >
-                <span className="relative z-10 flex items-center gap-2">
-                  {t("Donate")}
                 </span>
               </button>
             </div>
@@ -173,7 +176,7 @@ export default function Contact({ theme = "light" }) {
               </a>
 
               <a
-                href="https://www.youtube.com/@MethodistTamilChurchPadikuppam"
+                href="https://www.youtube.com/@MTCpadikuppam/streams"
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`flex h-11 w-11 items-center justify-center rounded-full transition hover:scale-110 sm:h-12 sm:w-12 ${socialBtn}`}
@@ -188,11 +191,6 @@ export default function Contact({ theme = "light" }) {
       <PrayerRequestModal
         isOpen={showPrayerModal}
         onClose={() => setShowPrayerModal(false)}
-      />
-
-      <DonationModal
-        isOpen={showDonationModal}
-        onClose={() => setShowDonationModal(false)}
       />
     </>
   );

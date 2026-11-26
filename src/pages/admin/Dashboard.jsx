@@ -68,47 +68,51 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="space-y-6 p-3 sm:p-6">
-      <div className="animate-admin-card-in rounded-3xl border border-slate-100 bg-white p-5 shadow-lg sm:p-6">
-        <div className="flex flex-col gap-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+    <div className="space-y-4 sm:space-y-6 p-3 sm:p-6">
+      <div className="animate-admin-card-in rounded-2xl sm:rounded-3xl border border-slate-100 bg-white p-4 sm:p-6 shadow-sm sm:shadow-lg max-w-5xl mx-auto w-full">
+        <div className="flex flex-col gap-1 sm:gap-2">
+          <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
             Admin Overview
           </p>
-          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+          <h1 className="text-xl sm:text-3xl font-bold text-slate-900">
             {user ? `Welcome ${user.username || user.name || "Admin"}` : "Dashboard"}
           </h1>
-          <p className="max-w-2xl text-sm text-slate-500 sm:text-base">
+          <p className="max-w-2xl text-xs sm:text-base text-slate-500">
             Church Admin Dashboard
           </p>
         </div>
       </div>
 
       {stats?.counts && (
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
-          {cards.map((card, index) => {
-            const Icon = card.icon;
+        <div className="max-w-5xl mx-auto w-full">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4 lg:gap-6">
+            {cards.map((card, index) => {
+              const Icon = card.icon;
 
-            return (
-              <div
-                key={card.label}
-                className="group animate-admin-card-in flex flex-col justify-between aspect-square sm:aspect-auto rounded-2xl sm:rounded-3xl border border-slate-100 bg-white p-3.5 sm:p-4 shadow-lg transition-all duration-300 ease-in-out hover:-translate-y-[6px] hover:scale-[1.02] hover:shadow-2xl"
-                style={{ animationDelay: `${index * 70}ms` }}
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3">
-                  <p className="order-2 sm:order-1 text-xs sm:text-sm font-medium text-slate-500 leading-tight line-clamp-2">
-                    {card.label}
-                  </p>
-                  <div className={`order-1 sm:order-2 flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl transition-transform duration-300 ease-in-out group-hover:rotate-6 group-hover:scale-110 ${card.iconWrap}`}>
-                    <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
+              return (
+                <div
+                  key={card.label}
+                  className="group animate-admin-card-in flex flex-col justify-between rounded-xl sm:rounded-2xl lg:rounded-3xl border border-slate-100 bg-white p-3 sm:p-4 lg:p-6 shadow-xs sm:shadow-sm hover:shadow-xl transition-all duration-300 ease-in-out hover:-translate-y-1 hover:border-[#54091b]/20 min-h-[92px] sm:min-h-[120px] lg:min-h-[150px]"
+                  style={{ animationDelay: `${index * 70}ms` }}
+                >
+                  <div className="flex items-center justify-between gap-1.5 sm:gap-3">
+                    <p className="text-[10px] sm:text-xs lg:text-sm font-bold uppercase tracking-wider text-slate-500 truncate">
+                      {card.label}
+                    </p>
+                    <div className={`flex h-7 w-7 sm:h-9 sm:w-9 lg:h-11 lg:w-11 shrink-0 items-center justify-center rounded-lg sm:rounded-xl lg:rounded-2xl transition-transform duration-300 ease-in-out group-hover:scale-110 group-hover:rotate-3 shadow-xs ${card.iconWrap}`}>
+                      <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 lg:w-5 lg:h-5" />
+                    </div>
+                  </div>
+
+                  <div className="mt-1.5 sm:mt-3 lg:mt-4 flex items-baseline justify-between">
+                    <p className="text-xl sm:text-2xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
+                      {card.value ?? 0}
+                    </p>
                   </div>
                 </div>
-
-                <p className="mt-1 sm:mt-4 text-2xl sm:text-3xl font-bold text-slate-900">
-                  {card.value ?? 0}
-                </p>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       )}
     </div>

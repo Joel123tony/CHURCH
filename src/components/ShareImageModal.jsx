@@ -231,7 +231,7 @@ export default function ShareImageModal({ isOpen, onClose, verseData }) {
         
         {/* Header (Mobile Only) */}
         <div className="md:hidden flex items-center justify-between p-4 border-b border-[#D4AF37]/20 shrink-0 bg-black/20 backdrop-blur-md">
-          <h3 className="font-bold text-lg text-white">Share Verse</h3>
+          <h3 className="font-bold text-lg text-white">{language === 'ta' ? 'வசனத்தைப் பகிர்' : 'Share Verse'}</h3>
           <button onClick={onClose} className="p-2 -mr-2 rounded-full hover:bg-white/10 transition-colors text-white/80">
             <X size={24} />
           </button>
@@ -241,7 +241,7 @@ export default function ShareImageModal({ isOpen, onClose, verseData }) {
         <div className="w-full md:w-[60%] shrink-0 relative flex flex-col p-4 md:p-12 items-center justify-center bg-black/10">
           {/* Desktop Header Overlay */}
           <div className="hidden md:flex absolute top-0 left-0 right-0 p-6 justify-between items-center z-20 pointer-events-none">
-            <h3 className="font-bold text-2xl text-white/90 tracking-wide drop-shadow-md">Share Verse</h3>
+            <h3 className="font-bold text-2xl text-white/90 tracking-wide drop-shadow-md">{language === 'ta' ? 'வசனத்தைப் பகிர்' : 'Share Verse'}</h3>
           </div>
           
           {/* Square Card Wrapper */}
@@ -272,7 +272,7 @@ export default function ShareImageModal({ isOpen, onClose, verseData }) {
             
             {/* Template Selector */}
             <div className="space-y-2">
-              <label className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#D4AF37]/80">Template</label>
+              <label className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#D4AF37]/80">{language === 'ta' ? 'வார்ப்புரு' : 'Template'}</label>
               <div className="flex items-center justify-between bg-white/5 border border-[#D4AF37]/25 rounded-2xl p-1.5 shadow-sm">
                 <button onClick={handlePrevTheme} className="p-3 rounded-xl hover:bg-white/10 transition-colors text-white/80"><ChevronLeft size={20} /></button>
                 <div className="flex-1 text-center font-bold text-sm text-white select-none">
@@ -284,7 +284,7 @@ export default function ShareImageModal({ isOpen, onClose, verseData }) {
             
             {/* Font Family */}
             <div className="space-y-2">
-              <label className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#D4AF37]/80">Font Family</label>
+              <label className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#D4AF37]/80">{language === 'ta' ? 'எழுத்துரு' : 'Font Family'}</label>
               <select 
                 value={fontFamily} 
                 onChange={(e) => setFontFamily(e.target.value)}
@@ -297,7 +297,7 @@ export default function ShareImageModal({ isOpen, onClose, verseData }) {
             {/* Size & Align Row */}
             <div className="flex gap-4">
               <div className="flex-1 space-y-2">
-                <label className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#D4AF37]/80">Font Size</label>
+                <label className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#D4AF37]/80">{language === 'ta' ? 'எழுத்து அளவு' : 'Font Size'}</label>
                 <div className="flex items-center justify-between bg-white/5 border border-[#D4AF37]/25 rounded-2xl p-1.5 shadow-sm h-[52px]">
                   <button onClick={() => setFontSize(SIZES[Math.max(0, currentSizeIndex - 1)])} disabled={currentSizeIndex === 0} className="p-2 hover:bg-white/10 rounded-xl disabled:opacity-30 text-white transition-colors">
                     <span className="font-bold">A-</span>
@@ -310,7 +310,7 @@ export default function ShareImageModal({ isOpen, onClose, verseData }) {
               </div>
               
               <div className="flex-1 space-y-2">
-                <label className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#D4AF37]/80">Alignment</label>
+                <label className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#D4AF37]/80">{language === 'ta' ? 'சீரமைப்பு' : 'Alignment'}</label>
                 <div className="flex items-center justify-between bg-white/5 border border-[#D4AF37]/25 rounded-2xl p-1.5 shadow-sm h-[52px]">
                   {ALIGNMENTS.map(align => (
                     <button 
@@ -327,7 +327,7 @@ export default function ShareImageModal({ isOpen, onClose, verseData }) {
 
             {/* Font Color */}
             <div className="space-y-2 pb-4">
-              <label className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#D4AF37]/80">Text Color</label>
+              <label className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#D4AF37]/80">{language === 'ta' ? 'எழுத்து நிறம்' : 'Text Color'}</label>
               <div className="flex flex-wrap gap-3">
                 {COLORS.map(color => (
                   <button
@@ -352,7 +352,7 @@ export default function ShareImageModal({ isOpen, onClose, verseData }) {
               className="flex-1 bg-gradient-to-b from-[#7A0F24] to-[#5B0E21] hover:from-[#8B132A] hover:to-[#6B1127] border border-[#D4AF37]/30 text-white h-[48px] rounded-[14px] font-bold flex items-center justify-center gap-2 transition-all duration-[250ms] hover:-translate-y-[1px] disabled:opacity-70 text-[15px] shadow-[0_4px_10px_rgba(91,14,33,0.4)] hover:shadow-[0_6px_15px_rgba(212,175,55,0.3)] hover:text-[#D4AF37] group"
             >
               {isGenerating ? <Loader2 size={18} className="animate-spin text-[#D4AF37]" /> : <Share2 size={18} className="text-[#D4AF37] group-hover:scale-110 transition-transform" />}
-              Share
+              {language === 'ta' ? 'பகிர்' : 'Share'}
             </button>
             <button 
               onClick={handleDownload}
@@ -360,7 +360,7 @@ export default function ShareImageModal({ isOpen, onClose, verseData }) {
               className="flex-1 bg-gradient-to-b from-[#7A0F24] to-[#5B0E21] hover:from-[#8B132A] hover:to-[#6B1127] border border-[#D4AF37]/30 text-white h-[48px] rounded-[14px] font-bold flex items-center justify-center gap-2 transition-all duration-[250ms] hover:-translate-y-[1px] disabled:opacity-70 text-[15px] shadow-[0_4px_10px_rgba(91,14,33,0.4)] hover:shadow-[0_6px_15px_rgba(212,175,55,0.3)] hover:text-[#D4AF37] group"
             >
               {isGenerating ? <Loader2 size={18} className="animate-spin text-[#D4AF37]" /> : <Download size={18} className="text-[#D4AF37] group-hover:scale-110 transition-transform" />}
-              Download
+              {language === 'ta' ? 'பதிவிறக்கு' : 'Download'}
             </button>
           </div>
 

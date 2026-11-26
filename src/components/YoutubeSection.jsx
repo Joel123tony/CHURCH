@@ -86,9 +86,8 @@ const YoutubeSection = memo(function YoutubeSection({ initialVideos, waitForData
       <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
         <div className="mb-6 lg:mb-8">
           <h2 className="text-3xl font-bold text-[#F4EFE7]">
-            {t("youtube")}
+            {t("Youtube")}
           </h2>
-
         </div>
 
         {loading ? (

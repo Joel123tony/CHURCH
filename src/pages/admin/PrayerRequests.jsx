@@ -598,7 +598,7 @@ export default function PrayerRequests() {
 
       {/* View Request Modal */}
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm transition-all animate-in fade-in duration-200">
+        <div className="admin-modal-backdrop flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm transition-all animate-in fade-in duration-200">
           <div className="flex max-h-[90vh] flex-col w-full max-w-xl overflow-hidden rounded-[24px] bg-white shadow-2xl transition-all animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/50 p-6">
               <h2 className="text-2xl font-bold text-slate-800">
@@ -657,7 +657,7 @@ export default function PrayerRequests() {
 
       {/* Share Modal */}
       {showShareModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm transition-all animate-in fade-in duration-200">
+        <div className="admin-modal-backdrop flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm transition-all animate-in fade-in duration-200">
           <div className="flex max-h-[90vh] flex-col w-full max-w-md overflow-hidden rounded-[24px] bg-white shadow-2xl transition-all animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/50 p-6">
               <div>

@@ -74,33 +74,52 @@ export default function ClientGallery() {
   const [touchStartX, setTouchStartX] = useState(null);
 
   const handleDownload = (media) => {
-    if (downloading || (!media?.originalUrl && !media?.url)) return;
+    if (downloading || (!media?._id && !media?.originalUrl && !media?.url)) return;
 
     try {
-      let baseName = media.title ? media.title.trim() : "Media";
-      baseName = baseName.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_-]/g, '');
-      if (!baseName) baseName = "Media";
+      setDownloading(true);
 
-      let downloadUrl = media.originalUrl || media.url;
+      let baseName = (media.title && media.title !== "Untitled")
+        ? media.title.trim()
+        : (media.originalName ? media.originalName.replace(/\.[^/.]+$/, "") : "Church_Media");
+      baseName = baseName.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_-]/g, '') || "Church_Media";
 
-      if (downloadUrl.includes("res.cloudinary.com") && downloadUrl.includes("/upload/")) {
-        const parts = downloadUrl.split("/upload/");
-        const segments = parts[1].split("/");
-        // Remove transformation block if present (starts with letters and contains underscore)
-        if (segments[0].match(/^[a-z]+_/)) {
-          segments.shift();
+      // If media._id exists, route through the dedicated backend original download endpoint
+      // This streams the 100% original uncompressed asset with Content-Disposition
+      if (media._id) {
+        const apiBase = (API.defaults.baseURL || "/api").replace(/\/+$/, "");
+        const downloadEndpoint = `${apiBase}/gallery/${media._id}/download`;
+        const link = document.createElement("a");
+        link.href = downloadEndpoint;
+        link.setAttribute("download", baseName);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } else {
+        // Direct Cloudinary fallback: strip any and all lossy transformations
+        let downloadUrl = media.originalUrl || media.url;
+        if (downloadUrl.includes("res.cloudinary.com") && downloadUrl.includes("/upload/")) {
+          const [prefix, rest] = downloadUrl.split("/upload/");
+          const versionMatch = rest.match(/(?:.*\/)?(v\d+\/.*)$/);
+          const cleanPath = versionMatch ? versionMatch[1] : rest.replace(/^[^/]+\//, "");
+          downloadUrl = `${prefix}/upload/fl_attachment:${baseName}/${cleanPath}`;
         }
-        downloadUrl = `${parts[0]}/upload/fl_attachment:${baseName}/${segments.join("/")}`;
+        const link = document.createElement("a");
+        link.href = downloadUrl;
+        link.setAttribute("download", baseName);
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
       }
 
-      const link = document.createElement("a");
-      link.href = downloadUrl;
-      link.download = baseName;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      setTimeout(() => {
+        setDownloading(false);
+      }, 1500);
     } catch (err) {
       console.error("Download error:", err);
+      setDownloading(false);
       setToastMessage(t("Unable to download the media. Please try again."));
       setTimeout(() => setToastMessage(""), 4000);
     }

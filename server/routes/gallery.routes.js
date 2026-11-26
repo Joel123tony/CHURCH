@@ -9,9 +9,42 @@ import {
   deleteMedia,
   bulkDeleteMedia,
   toggleClientGallery,
+  downloadMedia,
 } from "../controllers/galleryController.js";
 
 const router = express.Router();
+
+/* =========================
+   ROBUST UPLOAD MIDDLEWARE
+   Supports both "file" and "image" fields with error handling
+========================= */
+const handleGalleryUpload = (req, res, next) => {
+  const multerUpload = upload.fields([
+    { name: "file", maxCount: 1 },
+    { name: "image", maxCount: 1 },
+  ]);
+
+  multerUpload(req, res, (err) => {
+    if (err) {
+      console.error("[GALLERY] Multer upload error:", err.message);
+      return res.status(400).json({
+        success: false,
+        message: err.message || "File upload error",
+      });
+    }
+
+    // Normalize req.file from fields
+    if (!req.file) {
+      if (req.files?.file?.[0]) {
+        req.file = req.files.file[0];
+      } else if (req.files?.image?.[0]) {
+        req.file = req.files.image[0];
+      }
+    }
+
+    next();
+  });
+};
 
 /* =========================
    TOGGLE HOMEPAGE GALLERY
@@ -26,7 +59,7 @@ router.patch(
 ========================= */
 router.post(
   "/",
-  upload.single("file"),
+  handleGalleryUpload,
   uploadMedia
 );
 
@@ -44,6 +77,14 @@ router.get(
 router.get(
   "/client",
   getClientMedia
+);
+
+/* =========================
+   DOWNLOAD ORIGINAL MEDIA
+========================= */
+router.get(
+  "/:id/download",
+  downloadMedia
 );
 
 /* =========================

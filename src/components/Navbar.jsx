@@ -309,7 +309,7 @@ export default function Navbar() {
       {/* Mobile Drawer Panel */}
       <div
         ref={mobileMenuRef}
-        className={`fixed inset-y-0 right-0 z-[70] w-[280px] sm:w-[320px] bg-primary border-l border-white/10 shadow-2xl transform transition-transform duration-300 ease-in-out lg:hidden flex flex-col ${menuOpen ? "translate-x-0" : "translate-x-full"
+        className={`fixed inset-y-0 right-0 z-[70] w-[280px] sm:w-[320px] max-w-[85vw] bg-primary border-l border-white/10 shadow-2xl transform transition-transform duration-300 ease-in-out lg:hidden flex flex-col overflow-x-hidden ${menuOpen ? "translate-x-0" : "translate-x-full"
           }`}
       >
         <div className="flex items-center justify-between p-5 border-b border-white/10 bg-black/20">

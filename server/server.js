@@ -42,6 +42,9 @@ import bookRoutes from "./routes/bookRoutes.js";
 import songLyricRoutes from "./routes/songLyric.routes.js";
 import songRequestRoutes from "./routes/songRequest.routes.js";
 import donationRoutes, { donationWebhookHandler } from "./routes/donationRoutes.js";
+import prayerPointRoutes from "./routes/prayerPointRoutes.js";
+import celebrationRoutes from "./routes/celebrationRoutes.js";
+import { initPrayerPointCron } from "./services/prayerPointService.js";
 import compression from "compression";
 
 const app = express();
@@ -242,6 +245,8 @@ app.use("/api/books", bookRoutes);
 app.use("/api/song-lyrics", songLyricRoutes);
 app.use("/api/song-requests", songRequestRoutes);
 app.use("/api/donations", donationRoutes);
+app.use("/api/prayer-points", prayerPointRoutes);
+app.use("/api/celebrations", celebrationRoutes);
 
 /* =========================
    404 HANDLER
@@ -255,10 +260,16 @@ app.use((req, res) => {
 });
 
 /* =========================
-   GLOBAL ERROR HANDLER (IMPROVED DEBUG)
+   GLOBAL ERROR HANDLER (IMPROVED DEBUG & CORS SAFE)
 ========================= */
 app.use((err, req, res, _next) => {
   void _next;
+  const origin = req.headers.origin;
+  if (isOriginAllowed(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+  }
+
   const isPastorRoute = req.originalUrl?.startsWith("/api/pastors");
   const isValidationLike =
     err?.name === "ValidationError" ||
@@ -268,7 +279,7 @@ app.use((err, req, res, _next) => {
     err?.name === "MulterError" ||
     err?.name === "SyntaxError" ||
     err?.code === "LIMIT_FILE_SIZE" ||
-    /Only images|No file uploaded|Invalid pastor payload/i.test(
+    /Only images|No file uploaded|Invalid pastor payload|File upload error/i.test(
       err?.message || ""
     );
 
@@ -288,7 +299,14 @@ app.use((err, req, res, _next) => {
     });
   }
 
-  res.status(500).json({
+  if (err?.name === "MulterError" || err?.code === "LIMIT_FILE_SIZE") {
+    return res.status(400).json({
+      success: false,
+      message: err.message || "File upload error",
+    });
+  }
+
+  res.status(err.status || 500).json({
     success: false,
     message: err.message || "Internal Server Error",
   });
@@ -315,6 +333,7 @@ const startServer = async () => {
       // Defer background cron jobs and workers asynchronously so Express accepts HTTP requests immediately
       setImmediate(async () => {
         try {
+          initPrayerPointCron();
           console.log("✅ Background initialized successfully");
         } catch (workerErr) {
           console.error("⚠️ Background worker initialization error:", workerErr);

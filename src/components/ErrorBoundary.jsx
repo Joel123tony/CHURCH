@@ -20,6 +20,9 @@ class ErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
+      if (this.props.fallback) {
+        return this.props.fallback;
+      }
       return (
         <div className="p-8 m-4 bg-red-50 border border-red-200 rounded-lg text-red-900">
           <h2 className="text-xl font-bold mb-4 flex items-center gap-2">

@@ -551,7 +551,7 @@ export default function PastorMessage() {
 
       {/* VIEW MODAL */}
       {viewingIndex !== null && messages[viewingIndex] && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="admin-modal-backdrop flex items-center justify-center bg-black/50 p-4">
           <div className="admin-card w-full max-w-xl p-6 sm:p-8 animate-in zoom-in-95 duration-200 max-h-[90vh] flex flex-col overflow-y-auto">
             <div className="flex items-start justify-between gap-3 mb-6 border-b border-slate-100 pb-4">
               <div>

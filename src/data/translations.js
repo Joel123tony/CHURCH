@@ -15,12 +15,23 @@ export const translations = {
     "Padikuppam": "Padikuppam",
     "Menu": "Menu",
     
+    // Bible
+    "Chapter": "Chapter",
+    "Next Chapter": "Next Chapter",
+    "Previous Chapter": "Previous Chapter",
+    "Next Book": "Next Book",
+    "Previous Book": "Previous Book",
+    "Search the entire Bible": "Search the entire Bible",
+    "Search the entire Bible...": "Search the entire Bible",
+
     // Common / Global
+    "Scroll to Top": "Scroll to Top",
     "Holy Life": "Holy Life",
     "Gospel Ministry": "Gospel Ministry",
     "Holy Life , Gospel Ministry": "Holy Life , Gospel Ministry",
     "Contact Us": "Contact Us",
-    "youtube": "youtube",
+    "youtube": "Youtube",
+    "Youtube": "Youtube",
     "youtube.loading": "Loading...",
     "youtube.noVideos": "No Videos",
     
@@ -30,6 +41,19 @@ export const translations = {
     "Venue": "Venue",
     "Featured Event": "Featured Event",
     "No upcoming events available.": "No upcoming events available.",
+    
+    // Celebrations
+    "Today's Celebrations": "Today's Celebrations",
+    "Birthday": "Birthday",
+    "Wedding Anniversary": "Wedding Anniversary",
+    "Happy Birthday": "Happy Birthday",
+    "Happy Wedding Anniversary": "Happy Wedding Anniversary",
+    "No celebrations today": "No birthdays or wedding anniversaries today.",
+    "May God bless all our church families!": "May God bless all our church families!",
+    "Previous Celebration": "Previous Celebration",
+    "Next Celebration": "Next Celebration",
+    "Celebration": "Celebration",
+    "Blessing Verse": "Blessing Verse",
     
     // History
     "Church History": "Church History",
@@ -145,6 +169,9 @@ export const translations = {
     "Methodist Tamil Church Padikuppam": "Methodist Tamil Church Padikuppam",
     "Worship With Us": "Worship With Us",
     "Sunday Service": "Sunday Service",
+    "Sunday service": "Sunday service",
+    "Methodist Tamil church Padikuppam": "Methodist Tamil Church, Padikuppam",
+    "Methodist Tamil Church, Padikuppam": "Methodist Tamil Church, Padikuppam",
     "Learn More": "Learn More",
     "Our History": "Our History",
     "Upcoming Events": "Upcoming Events",
@@ -164,7 +191,45 @@ export const translations = {
     "View All": "View All",
     "Sermons": "Sermons",
     "Testimonials": "Testimonials",
-    "What our congregation says": "What our congregation says"
+    "What our congregation says": "What our congregation says",
+
+    // Prayer Points / Prayer Requests
+    "Prayer Requests": "Prayer Requests",
+    "Prayer Points": "Prayer Requests",
+    "United in prayer, growing in faith.": "United in prayer, growing in faith.",
+    "Daily Prayer": "Daily Prayer",
+    "Daily Focus": "Daily Prayer",
+    "Tamil Nadu": "Tamil Nadu",
+    "India": "India",
+    "Global": "World",
+    "World": "World",
+    "Church": "Church",
+    "All": "All",
+    "For our church": "For our church",
+    "make sure to keep our church in prayer": "make sure to keep our church in prayer",
+    "I’m Praying (Amen)": "I’m Praying (Amen)",
+    "I'm Praying (Amen)": "I’m Praying (Amen)",
+    "Pray Along (Amen)": "I’m Praying (Amen)",
+    "Amen! Joined in Prayer": "Amen! Joined in Prayer",
+    "Send a Prayer Request": "Send a Prayer Request",
+    "Submit Prayer Request": "Send a Prayer Request",
+    "Prayer Request": "Prayer Request",
+    "Name": "Name",
+    "Phone Number (Optional)": "Phone Number (Optional)",
+    "Submitting...": "Submitting...",
+    "Request To Pray": "Request To Pray",
+    "Prayer Request Submitted Successfully": "Prayer Request Submitted Successfully",
+    "Praying for Tamil Nadu, our Nation & the World": "Praying for Tamil Nadu, our Nation & the World",
+    "Source": "Source",
+    "Share": "Share",
+    "Copied!": "Copied!",
+    "Share prayer point via device share or WhatsApp": "Share prayer point via device share or WhatsApp",
+    "No Church prayer points currently scheduled": "No Church prayer points currently scheduled",
+    "No Prayer Points in this section": "No Prayer Points in this section",
+    "Let us continue to pray together. New prayer points will be available soon.": "Let us continue to pray together. New prayer points will be available soon.",
+    "PRAYER FOR THE OUTREACH": "PRAYER FOR THE OUTREACH",
+    "Prayer for the Outreach": "Prayer for the Outreach",
+    "Prayer for Outreach": "Prayer for Outreach",
   },
   ta: {
     // Navbar
@@ -178,16 +243,27 @@ export const translations = {
     "Resources": "வளங்கள்",
     "Bible": "வேதாகமம்",
     "Books & Pamphlets": "புத்தகங்கள்",
-    "Methodist Tamil Church": "மெத்தடிஸ்ட் தமிழ் ஆலயம்",
+    "Methodist Tamil Church": "மெத்தடிஸ்ட் தமிழ் திருச்சபை",
     "Padikuppam": "பாடிகுப்பம்",
     "Menu": "மெனு",
     
+    // Bible
+    "Chapter": "அதிகாரம்",
+    "Next Chapter": "அடுத்த அதிகாரம்",
+    "Previous Chapter": "முந்தைய அதிகாரம்",
+    "Next Book": "அடுத்த புத்தகம்",
+    "Previous Book": "முந்தைய புத்தகம்",
+    "Search the entire Bible": "முழு வேதாகமத்தையும் தேடுங்கள்",
+    "Search the entire Bible...": "முழு வேதாகமத்தையும் தேடுங்கள்",
+
     // Common / Global
+    "Scroll to Top": "மேலே செல்க",
     "Holy Life": "பரிசுத்த ஜீவியம்",
     "Gospel Ministry": "சுவிசேஷ ஊழியம்",
     "Holy Life , Gospel Ministry": "பரிசுத்த ஜீவியம் , சுவிசேஷ ஊழியம்",
     "Contact Us": "எங்களை தொடர்புகொள்ளுங்கள்",
     "youtube": "யூடியூப்",
+    "Youtube": "யூடியூப்",
     "youtube.loading": "ஏற்றுகிறது...",
     "youtube.noVideos": "வீடியோக்கள் இல்லை",
     
@@ -197,6 +273,19 @@ export const translations = {
     "Venue": "இடம்",
     "Featured Event": "சிறப்பு நிகழ்வு",
     "No upcoming events available.": "வரவிருக்கும் நிகழ்வுகள் ஏதுமில்லை.",
+    
+    // Celebrations
+    "Today's Celebrations": "இன்றைய கொண்டாட்டங்கள்",
+    "Birthday": "பிறந்தநாள்",
+    "Wedding Anniversary": "திருமண நாள்",
+    "Happy Birthday": "இனிய பிறந்தநாள் நல்வாழ்த்துகள்",
+    "Happy Wedding Anniversary": "இனிய திருமண நாள் நல்வாழ்த்துகள்",
+    "No celebrations today": "இன்று பிறந்தநாள் அல்லது திருமண நாள் கொண்டாட்டங்கள் ஏதுமில்லை.",
+    "May God bless all our church families!": "கர்த்தர் நமது திருச்சபைக் குடும்பங்கள் அனைவரையும் ஆசீர்வதிப்பாராக!",
+    "Previous Celebration": "முந்தைய கொண்டாட்டம்",
+    "Next Celebration": "அடுத்த கொண்டாட்டம்",
+    "Celebration": "கொண்டாட்டம்",
+    "Blessing Verse": "ஆசீர்வாத வசனம்",
     
     // History
     "Church History": "திருச்சபையின் வரலாறு",
@@ -310,6 +399,10 @@ export const translations = {
     "Methodist Tamil Church Padikuppam": "மெத்தடிஸ்ட் தமிழ் ஆலயம் பாடிகுப்பம்",
     "Worship With Us": "எங்களுடன் ஆராதியுங்கள்",
     "Sunday Service": "ஞாயிறு ஆராதனை",
+    "Sunday service": "ஞாயிறு ஆராதனை",
+    "Methodist Tamil church Padikuppam": "மெத்தடிஸ்ட் தமிழ் திருச்சபை, பாடிகுப்பம்",
+    "Methodist Tamil Church, Padikuppam": "மெத்தடிஸ்ட் தமிழ் திருச்சபை, பாடிகுப்பம்",
+    "மெத்தடிஸ்ட் தமிழ் ஆலயம், பாடிகுப்பம்": "மெத்தடிஸ்ட் தமிழ் திருச்சபை, பாடிகுப்பம்",
     "Learn More": "மேலும் அறிய",
     "Our History": "எங்கள் வரலாறு",
     "Upcoming Events": "வரவிருக்கும் நிகழ்வுகள்",
@@ -334,6 +427,101 @@ export const translations = {
     "View All": "அனைத்தையும் காண்",
     "Sermons": "பிரசங்கங்கள்",
     "Testimonials": "சாட்சிகள்",
-    "What our congregation says": "எங்கள் சபை மக்களின் சாட்சிகள்"
+    "What our congregation says": "எங்கள் சபை மக்களின் சாட்சிகள்",
+
+    // Prayer Points / Prayer Requests
+    "Prayer Requests": "ஜெபக் குறிப்புகள்",
+    "Prayer Points": "ஜெபக் குறிப்புகள்",
+    "United in prayer, growing in faith.": "ஜெபத்தில் ஒன்றிணைந்து, விசுவாசத்தில் வளர்வோம்.",
+    "Daily Focus": "அன்றாட ஜெபம்",
+    "Daily Prayer": "அன்றாட ஜெபம்",
+    "Tamil Nadu": "தமிழ்நாடு",
+    "India": "இந்தியா",
+    "Global": "உலகம்",
+    "World": "உலகம்",
+    "Church": "திருச்சபை",
+    "All": "அனைத்தும்",
+    "For our church": "நமது திருச்சபைக்காக",
+    "for our church": "நமது திருச்சபைக்காக",
+    "make sure to keep our church in prayer": "நமது திருச்சபையை எப்போதும் ஜெபத்தில் தாங்குவோம்.",
+    "Make sure to keep our church in prayer": "நமது திருச்சபையை எப்போதும் ஜெபத்தில் தாங்குவோம்.",
+    "I’m Praying (Amen)": "ஜெபிக்கிறேன் (ஆமென்)",
+    "I'm Praying (Amen)": "ஜெபிக்கிறேன் (ஆமென்)",
+    "Pray Along (Amen)": "ஜெபிக்கிறேன் (ஆமென்)",
+    "Amen! Joined in Prayer": "ஆமென்! ஜெபத்தில் இணைந்தேன்",
+    "Send a Prayer Request": "ஜெப விண்ணப்பம் அனுப்ப",
+    "Submit Prayer Request": "ஜெப விண்ணப்பம் அனுப்ப",
+    "Name": "பெயர்",
+    "Phone Number (Optional)": "தொலைபேசி எண் (விருப்பத்தேர்வு)",
+    "Submitting...": "அனுப்பப்படுகிறது...",
+    "Request To Pray": "ஜெபிக்க விண்ணப்பிக்கவும்",
+    "Prayer Request": "ஜெப விண்ணப்பம்",
+    "Prayer Request Submitted Successfully": "ஜெப விண்ணப்பம் வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது",
+    "Praying for Tamil Nadu, our Nation & the World": "தமிழ்நாடு, தேசம் மற்றும் உலகிற்காக ஜெபிக்கிறோம்",
+    "Source": "ஆதாரம்",
+    "Share": "பகிர்",
+    "Copied!": "நகலெடுக்கப்பட்டது!",
+    "Share prayer point via device share or WhatsApp": "ஜெபக் குறிப்பைப் பகிரவும்",
+    "No Church prayer points currently scheduled": "திருச்சபைக்கான ஜெபக் குறிப்புகள் தற்போது திட்டமிடப்படவில்லை",
+    "No Prayer Points in this section": "இப்பிரிவில் ஜெபக் குறிப்புகள் ஏதுமில்லை",
+    "Let us continue to pray together. New prayer points will be available soon.": "நாம் தொடர்ந்து இணைந்து ஜெபிப்போம். புதிய ஜெபக் குறிப்புகள் விரைவில் சேர்க்கப்படும்.",
+
+    // Curated Topics - Tamil Nadu
+    "Cauvery Delta Farmers & Agricultural Communities": "காவிரி டெல்டா விவசாயிகள் மற்றும் விவசாய சமூகங்கள்",
+    "Praying for favorable seasonal rains, agricultural water security, fair crop prices, and divine protection for farmers and their families across Thanjavur, Tiruvarur, and delta agricultural belts.": "தஞ்சாவூர், திருவாரூர் உள்ளிட்ட காவிரி டெல்டா மாவட்டங்களில் போதிய பருவமழை பெய்யவும், விவசாய நீர்ப் பாதுகாப்பு கிடைக்கவும், விளைபொருட்களுக்கு நியாயமான விலை கிடைக்கவும், விவசாய குடும்பங்களுக்கு தேவனுடைய பாதுகாப்பு உண்டாகவும் ஜெபிக்கிறோம்.",
+
+    "Students, Rural Education & Youth Guidance": "மாணவர்கள், கிராமப்புற கல்வி மற்றும் இளைஞர் நல்வழி",
+    "Uplifting school and college students across Tamil Nadu preparing for academic and competitive exams. Praying for peace of mind, equal educational resources in rural areas, and positive career guidance.": "தமிழ்நாடு முழுவதும் பள்ளி, கல்லூரி மற்றும் போட்டித் தேர்வுகளுக்குத் தயாராகும் மாணவர்களுக்கு மன அமைதியும், கிராமப்புற மாணவர்களுக்கு சமமான கல்வி வாய்ப்புகளும், சரியான எதிர்கால வழிகாட்டுதலும் கிடைக்க ஜெபிக்கிறோம்.",
+
+    "Public Healthcare Services & Hospital Patients": "பொது சுகாதார சேவைகள் மற்றும் மருத்துவமனை நோயாளிகள்",
+    "Praying for dedicated doctors, nurses, and medical staff serving in government hospitals across Chennai and Tamil Nadu districts, and for healing, strength, and comfort for underprivileged patients.": "சென்னை மற்றும் தமிழக மாவட்டங்களில் உள்ள அரசு மருத்துவமனைகளில் அர்ப்பணிப்புடன் சேவை செய்யும் மருத்துவர்கள், செவிலியர்கள் மற்றும் ஊழியர்களுக்காகவும், சிகிச்சை பெறும் ஏழை எளிய நோயாளிகளுக்கு பூரண சுகமும் ஆறுதலும் கிடைக்க ஜெபிக்கிறோம்.",
+
+    "Coastal Fishermen Safety & Monsoon Protection": "கடலோர மீனவர்களின் பாதுகாப்பு மற்றும் பருவமழை பாதுகாப்பு",
+    "Praying for the physical safety, livelihood stability, and protection of coastal fishing families along the Tamil Nadu coastline during rough maritime conditions and seasonal weather changes.": "கடல் கொந்தளிப்பு மற்றும் பருவமழை காலங்களில் கடலுக்குச் செல்லும் தமிழக கடலோர மீனவ குடும்பங்களின் உடல் பாதுகாப்பு, வாழ்வாதார ஸ்திரத்தன்மை மற்றும் பாதுகாப்பிற்காக ஜெபிக்கிறோம்.",
+
+    "Vulnerable Families & Senior Citizens in Need": "முதியவர்கள், விதவைகள் மற்றும் ஆதரவற்ற குடும்பங்கள்",
+    "Praying for God's provision, emotional comfort, and community care for vulnerable elderly citizens, widows, and families facing economic challenges in Chennai and suburban neighborhoods.": "சென்னையிலும் புறநகர்ப் பகுதிகளிலும் பொருளாதார சவால்களைச் சந்திக்கும் முதியவர்கள், விதவைகள் மற்றும் ஆதரவற்ற குடும்பங்களுக்கு தேவனுடைய கிருபையும் பராமரிப்பும் சமூக ஆதரவும் கிடைக்க ஜெபிக்கிறோம்.",
+
+    // Curated Topics - India
+    "Peace, Communal Harmony & National Unity": "அமைதி, சமுதாய நல்லிணக்கம் மற்றும் தேசிய ஒற்றுமை",
+    "Praying for lasting peace, mutual respect, and harmony among all cultural, linguistic, and religious communities across all Indian states and Union Territories.": "இந்தியாவின் அனைத்து மாநிலங்கள் மற்றும் யூனியன் பிரதேசங்களில் வாழும் பல்வேறு கலாச்சார, மொழி மற்றும் மத சமூகங்களிடையே நீடித்த அமைதியும், பரஸ்பர மரியாதையும், ஒற்றுமையும் நிலவ ஜெபிக்கிறோம்.",
+
+    "National Leadership & Ethical Governance": "தேசத்தின் தலைவர்கள் மற்றும் நேர்மையான நிர்வாகம்",
+    "Praying for wisdom, moral clarity, justice, and compassion for national and state leaders, lawmakers, and administrators as they make crucial decisions affecting the nation.": "நம் தேசத்தை வழிநடத்தும் குடியரசுத் தலைவர், பிரதமர், முதலமைச்சர்கள் மற்றும் மக்கள் பிரதிநிதிகளுக்கு ஞானமும், நீதியும், இரக்கமும், மக்கள் நலன் சார்ந்த முடிவுகளை எடுக்கும் நல்மனமும் கிடைக்க ஜெபிக்கிறோம்.",
+
+    "Emergency First Responders & Disaster Preparedness": "பேரிடர் மீட்புப் படையினர் மற்றும் அவசரக்கால பணியாளர்கள்",
+    "Uplifting disaster response personnel (NDRF), fire fighters, paramedics, and volunteers working tirelessly to rescue and protect vulnerable communities during natural emergencies.": "இயற்கை பேரிடர்கள் மற்றும் அவசர காலங்களில் உயிர்களைக் காக்க அயராது உழைக்கும் பேரிடர் மீட்புப் படையினர் (NDRF), தீயணைப்பு வீரர்கள், அவசர மருத்துவ ஊர்திப் பணியாளர்கள் மற்றும் தன்னார்வலர்களின் பாதுகாப்பிற்காக ஜெபிக்கிறோம்.",
+
+    "Tribal Welfare & Remote Community Upliftment": "பழங்குடியினர் நல்வாழ்வு மற்றும் தொலைதூர கிராம மேம்பாடு",
+    "Praying for infrastructure development, clean water, healthcare access, and quality educational opportunities for indigenous and remote tribal communities across central and northeastern India.": "மத்திய மற்றும் வடகிழக்கு இந்திய பழங்குடியின மக்களின் அடிப்படை கட்டமைப்பு, சுத்தமான குடிநீர், சுகாதார வசதிகள் மற்றும் தரமான கல்வி வாய்ப்புகளின் மேம்பாட்டிற்காக ஜெபிக்கிறோம்.",
+
+    "Youth Employment & Mental Wellbeing": "இளைஞர் வேலைவாய்ப்பு மற்றும் மனநல நல்வாழ்வு",
+    "Praying for meaningful career opportunities, emotional resilience, and hope for young job seekers, daily laborers, and families building their future across our nation.": "வேலை தேடும் இளைஞர்கள், அன்றாட கூலித் தொழிலாளர்கள் மற்றும் எதிர்காலத்தை நம்பிக்கையுடன் கட்டியெழுப்பும் குடும்பங்களுக்கு தகுந்த வேலைவாய்ப்புகளும், மன தைரியமும், நல்வாழ்வும் கிடைக்க ஜெபிக்கிறோம்.",
+
+    // Curated Topics - Global
+    "Humanitarian Relief in Conflict & Crisis Zones": "போர் மற்றும் நெருக்கடி பகுதிகளில் மனிதாபிமான உதவி",
+    "Praying for innocent civilian families, vulnerable children, and displaced refugees enduring conflict, violence, and severe humanitarian crises around the world.": "உலகெங்கிலும் போர், வன்முறை மற்றும் கடுமையான நெருக்கடிகளால் பாதிக்கப்பட்டுள்ள அப்பாவிக் குடும்பங்கள், குழந்தைகள் மற்றும் இடம்பெயர்ந்த அகதிகளுக்கு பாதுகாப்பும், மனிதாபிமான உதவிகளும் கிடைக்க ஜெபிக்கிறோம்.",
+
+    "International Peacemakers & Conflict De-escalation": "சர்வதேச அமைதித் தூதர்கள் மற்றும் போர்த் தடுப்பு முயற்சிகள்",
+    "Praying for diplomats, global leaders, and mediators striving for non-violence, humanitarian corridors, and lasting reconciliation among nations in turmoil.": "நாடுகளிடையே அமைதியையும் நல்லிணக்கத்தையும் ஏற்படுத்தவும், போர்களைத் தடுத்து மனிதாபிமானப் பாதைகளை உருவாக்கவும் பாடுபடும் சர்வதேச அமைதித் தூதர்கள் மற்றும் தலைவர்களுக்காக ஜெபிக்கிறோம்.",
+
+    "Persecuted Believers & Global Mission Outreach": "துன்புறுத்தப்படும் விசுவாசிகள் மற்றும் உலகளாவிய சுவிசேஷ ஊழியம்",
+    "Praying for courageous Christians and religious minorities facing intimidation, discrimination, or hardship because of their faith, that they may experience divine protection, boldness, and hope.": "விசுவாசத்தின் நிமித்தம் சவால்களையும், துன்புறுத்தல்களையும் சந்திக்கும் கிறிஸ்தவர்கள் மற்றும் சிறுபான்மையினருக்கு தேவனுடைய விசேஷித்த பாதுகாப்பும், தைரியமும், ஆறுதலும் கிடைக்க ஜெபிக்கிறோம்.",
+
+    "Disaster Recovery & Humanitarian Aid Workers": "பேரிடர் நிவாரணம் மற்றும் சர்வதேச உதவிப் பணியாளர்கள்",
+    "Praying for global relief volunteers, Red Cross/Red Crescent workers, and medical personnel bringing critical food, clean water, and medicine to regions impacted by natural disasters.": "இயற்கை பேரிடர்களால் பாதிக்கப்பட்ட பகுதிகளுக்கு உணவு, குடிநீர் மற்றும் மருத்துவ உதவிகளை கொண்டு சேர்க்கும் சர்வதேச செஞ்சிலுவை சங்கம் உள்ளிட்ட உதவிப் பணியாளர்களின் பாதுகாப்பிற்காக ஜெபிக்கிறோம்.",
+
+    "Global Poverty Eradication & Food Security": "உலகளாவிய வறுமை ஒழிப்பு மற்றும் உணவுப் பாதுகாப்பு",
+    "Praying for sustainable agricultural solutions, ethical food distribution, and international cooperation to combat hunger and poverty in underdeveloped and developing countries.": "வளரும் மற்றும் பின்தங்கிய நாடுகளில் நிலவும் பசி மற்றும் வறுமையை ஒழிக்கவும், நிலையான விவசாய வளர்ச்சி மற்றும் சமமான உணவு விநியோகம் உண்டாகவும் ஜெபிக்கிறோம்.",
+
+    // Church Topics (Admin-managed)
+    "Pray for the Methodist Tamil Church Padikuppam.": "மெத்தடிஸ்ட் தமிழ் திருச்சபை, பாடிகுப்பத்திற்காக ஜெபிப்போம்.",
+    "Pray for church growth and spiritual development.": "சபையின் வளர்ச்சி மற்றும் ஆன்மீக முன்னேற்றத்திற்காக ஜெபிப்போம்.",
+    "Pray for upcoming church activities.": "வரவிருக்கும் திருச்சபை நிகழ்வுகளுக்காக ஜெபிப்போம்.",
+    "Pray for the outreach church project.": "திருச்சபையின் நற்செய்தி மிஷன் பணிகளுக்காக ஜெபிப்போம்.",
+    "Pray for pastors, church leaders and members.": "போதகர்கள், சபை தலைவர்கள் மற்றும் விசுவாசிகளுக்காக ஜெபிப்போம்.",
+    "PRAYER FOR THE OUTREACH": "நற்செய்தி ஊழியத்திற்கான ஜெபம்",
+    "Prayer for the Outreach": "நற்செய்தி ஊழியத்திற்கான ஜெபம்",
+    "Prayer for Outreach": "நற்செய்தி ஊழியத்திற்கான ஜெபம்"
   }
 };

@@ -2,6 +2,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import Navbar from "./Navbar";
 import Contact from "./Contact";
 import Footer from "./Footer";
+import ScrollToTop from "./ScrollToTop";
 import { useEffect, Suspense, lazy } from "react";
 
 const BibleBlessingModal = lazy(() => import("./BibleBlessingModal"));
@@ -46,6 +47,7 @@ export default function MainLayout() {
       </main>
       <Contact theme={contactTheme} />
       <Footer />
+      <ScrollToTop />
       <Suspense fallback={null}>
         <BibleBlessingModal />
       </Suspense>

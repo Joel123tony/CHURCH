@@ -67,64 +67,60 @@ const FeaturedSlider = memo(({ items, onMediaClick }) => {
   if (numItems === 0) return null;
 
   return (
-    <div 
-      className="relative w-full overflow-hidden rounded-[20px] shadow-lg aspect-[4/3] sm:aspect-[16/10] md:aspect-auto md:w-[560px] md:h-[300px] lg:w-[640px] lg:h-[320px] xl:w-[768px] xl:h-[350px] mx-auto bg-[#5d1324] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#54091b]"
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-      onClick={() => onMediaClick?.(items[currentIndex])}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onMediaClick?.(items[currentIndex]);
-        }
-        if (e.key === "ArrowLeft") {
-          handlePrev();
-        }
-        if (e.key === "ArrowRight") {
-          handleNext();
-        }
-      }}
-    >
-      {items.map((item, index) => {
-        const isActive = index === currentIndex;
-        const isVideo = item.mediaType === "video";
-        const imgSrc = isVideo ? (item.thumbnail || item.url.replace(/\.[^/.]+$/, ".jpg")) : item.url;
-        
-        return (
-          <div 
-            key={item._id || index}
-            className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'}`}
-          >
-             <img 
-               src={imgSrc} 
-               alt=""
-               className={`w-full h-full object-cover transition-transform duration-700 ease-out ${isActive ? 'scale-100' : 'scale-105'}`}
-               loading={index === 0 ? "eager" : "lazy"}
-               decoding="async"
-             />
-          </div>
-        );
-      })}
-
+    <div className="relative flex items-center justify-center gap-2 sm:gap-3 md:gap-5 lg:gap-6 w-full max-w-full mx-auto">
       {numItems > 1 && (
-        <>
-          <button 
-            onClick={handlePrev}
-            aria-label="Previous image"
-            className="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 z-20 flex h-8 w-8 md:h-12 md:w-12 items-center justify-center rounded-full bg-black/20 text-white/90 backdrop-blur-md transition-all hover:bg-black/50 hover:scale-110"
-          >
-            <FaChevronLeft size={16} className="md:w-5 md:h-5 ml-[-2px]" />
-          </button>
-          <button 
-            onClick={handleNext}
-            aria-label="Next image"
-            className="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 z-20 flex h-8 w-8 md:h-12 md:w-12 items-center justify-center rounded-full bg-black/20 text-white/90 backdrop-blur-md transition-all hover:bg-black/50 hover:scale-110"
-          >
-            <FaChevronRight size={16} className="md:w-5 md:h-5 mr-[-2px]" />
-          </button>
+        <button 
+          type="button"
+          onClick={handlePrev}
+          aria-label="Previous image"
+          className="shrink-0 flex h-8 w-8 sm:h-9 sm:w-9 md:h-12 md:w-12 items-center justify-center rounded-full bg-black/20 text-white/90 backdrop-blur-md transition-all hover:bg-black/50 hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#54091b] cursor-pointer"
+        >
+          <FaChevronLeft size={14} className="sm:text-base md:w-5 md:h-5 ml-[-2px]" />
+        </button>
+      )}
 
+      <div 
+        className="relative w-full min-w-0 md:shrink-0 overflow-hidden rounded-[20px] shadow-lg aspect-[4/3] sm:aspect-[16/10] md:aspect-auto md:w-[560px] md:h-[300px] lg:w-[640px] lg:h-[320px] xl:w-[768px] xl:h-[350px] bg-[#5d1324] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#54091b]"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        onClick={() => onMediaClick?.(items[currentIndex])}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onMediaClick?.(items[currentIndex]);
+          }
+          if (e.key === "ArrowLeft") {
+            handlePrev();
+          }
+          if (e.key === "ArrowRight") {
+            handleNext();
+          }
+        }}
+      >
+        {items.map((item, index) => {
+          const isActive = index === currentIndex;
+          const isVideo = item.mediaType === "video";
+          const imgSrc = isVideo ? (item.thumbnail || item.url.replace(/\.[^/.]+$/, ".jpg")) : item.url;
+          
+          return (
+            <div 
+              key={item._id || index}
+              className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'}`}
+            >
+               <img 
+                 src={imgSrc} 
+                 alt=""
+                 className={`w-full h-full object-cover transition-transform duration-700 ease-out ${isActive ? 'scale-100' : 'scale-105'}`}
+                 loading={index === 0 ? "eager" : "lazy"}
+                 decoding="async"
+               />
+            </div>
+          );
+        })}
+
+        {numItems > 1 && (
           <div className="absolute bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 z-20 flex gap-2 md:gap-3">
             {items.map((_, index) => (
               <button
@@ -135,7 +131,18 @@ const FeaturedSlider = memo(({ items, onMediaClick }) => {
               />
             ))}
           </div>
-        </>
+        )}
+      </div>
+
+      {numItems > 1 && (
+        <button 
+          type="button"
+          onClick={handleNext}
+          aria-label="Next image"
+          className="shrink-0 flex h-8 w-8 sm:h-9 sm:w-9 md:h-12 md:w-12 items-center justify-center rounded-full bg-black/20 text-white/90 backdrop-blur-md transition-all hover:bg-black/50 hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#54091b] cursor-pointer"
+        >
+          <FaChevronRight size={14} className="sm:text-base md:w-5 md:h-5 mr-[-2px]" />
+        </button>
       )}
     </div>
   );
@@ -214,33 +221,52 @@ const Gallery = memo(function Gallery({ initialGallery, waitForData }) {
   const [touchStartX, setTouchStartX] = useState(null);
 
   const handleDownload = (media) => {
-    if (downloading || (!media?.originalUrl && !media?.url)) return;
+    if (downloading || (!media?._id && !media?.originalUrl && !media?.url)) return;
 
     try {
-      let baseName = media.title ? media.title.trim() : "Media";
-      baseName = baseName.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_-]/g, '');
-      if (!baseName) baseName = "Media";
+      setDownloading(true);
 
-      let downloadUrl = media.originalUrl || media.url;
+      let baseName = (media.title && media.title !== "Untitled")
+        ? media.title.trim()
+        : (media.originalName ? media.originalName.replace(/\.[^/.]+$/, "") : "Church_Media");
+      baseName = baseName.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_-]/g, '') || "Church_Media";
 
-      if (downloadUrl.includes("res.cloudinary.com") && downloadUrl.includes("/upload/")) {
-        const parts = downloadUrl.split("/upload/");
-        const segments = parts[1].split("/");
-        // Remove transformation block if present (starts with letters and contains underscore)
-        if (segments[0].match(/^[a-z]+_/)) {
-          segments.shift();
+      // If media._id exists, route through the dedicated backend original download endpoint
+      // This streams the 100% original uncompressed asset with Content-Disposition
+      if (media._id) {
+        const apiBase = (API.defaults.baseURL || "/api").replace(/\/+$/, "");
+        const downloadEndpoint = `${apiBase}/gallery/${media._id}/download`;
+        const link = document.createElement("a");
+        link.href = downloadEndpoint;
+        link.setAttribute("download", baseName);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } else {
+        // Direct Cloudinary fallback: strip any and all lossy transformations
+        let downloadUrl = media.originalUrl || media.url;
+        if (downloadUrl.includes("res.cloudinary.com") && downloadUrl.includes("/upload/")) {
+          const [prefix, rest] = downloadUrl.split("/upload/");
+          const versionMatch = rest.match(/(?:.*\/)?(v\d+\/.*)$/);
+          const cleanPath = versionMatch ? versionMatch[1] : rest.replace(/^[^/]+\//, "");
+          downloadUrl = `${prefix}/upload/fl_attachment:${baseName}/${cleanPath}`;
         }
-        downloadUrl = `${parts[0]}/upload/fl_attachment:${baseName}/${segments.join("/")}`;
+        const link = document.createElement("a");
+        link.href = downloadUrl;
+        link.setAttribute("download", baseName);
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
       }
 
-      const link = document.createElement("a");
-      link.href = downloadUrl;
-      link.download = baseName;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      setTimeout(() => {
+        setDownloading(false);
+      }, 1500);
     } catch (err) {
       console.error("Download error:", err);
+      setDownloading(false);
       setToastMessage(t("Unable to download the media. Please try again."));
       setTimeout(() => setToastMessage(""), 4000);
     }
@@ -403,16 +429,16 @@ const Gallery = memo(function Gallery({ initialGallery, waitForData }) {
   return (
     <>
       <section id="gallery" className="py-16 bg-[#F4EFE7]">
-        <div className="mx-auto max-w-[1600px] px-5 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           <FadeUp>
-            <div className="mb-6 flex items-center justify-between gap-4">
+            <div className="mb-6 lg:mb-8 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 sm:gap-4">
               <h2 className="text-3xl font-bold text-[#54091b]">
                 {t("Gallery")}
               </h2>
 
               <button
                 onClick={handleOpenModal}
-                className="rounded-full border border-[#54091b] bg-[#F4EFE7] px-5 py-2.5 text-sm font-bold text-[#54091b] transition hover:bg-[#54091b] hover:text-[#F4EFE7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#54091b]/40"
+                className="rounded-full border border-[#54091b] bg-[#F4EFE7] px-3.5 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-[#54091b] transition hover:bg-[#54091b] hover:text-[#F4EFE7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#54091b]/40 max-w-full text-center whitespace-normal"
               >
                 {t("All Media")}
               </button>

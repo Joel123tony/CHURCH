@@ -927,7 +927,7 @@ export default function Pastors() {
         )
       )}
       {selectedPastor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+        <div className="admin-modal-backdrop flex items-center justify-center bg-black/60 p-4">
           <div className="admin-card max-h-[90vh] w-full max-w-3xl overflow-y-auto">
             <div className="relative">
               <img

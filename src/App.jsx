@@ -27,6 +27,7 @@ const PrayerRequests = lazy(() => import("./pages/admin/PrayerRequests"));
 const PastorMessage = lazy(() => import("./pages/admin/PastorMessage"));
 const Books = lazy(() => import("./pages/admin/Books"));
 const SongLyrics = lazy(() => import("./pages/admin/SongLyrics"));
+const PrayerPoints = lazy(() => import("./pages/admin/PrayerPoints"));
 const Settings = lazy(() => import("./pages/admin/Settings"));
 const Donations = lazy(() => import("./pages/admin/Donations"));
 const PageLoader = () => (
@@ -94,6 +95,7 @@ export default function App() {
                 <Route path="gallery" element={<Gallery />} />
                 <Route path="books" element={<Books />} />
                 <Route path="song-lyrics" element={<SongLyrics />} />
+                <Route path="prayer-points" element={<PrayerPoints />} />
                 <Route path="messages" element={<Messages />} />
                 <Route path="prayer-requests" element={<PrayerRequests />} />
                 <Route path="pastor-message" element={<PastorMessage />} />

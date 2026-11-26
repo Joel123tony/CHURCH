@@ -1,6 +1,5 @@
 import { useState, useEffect, useMemo, useRef, memo, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import {
   ChevronLeft, ChevronRight, Search, Moon, Sun,
@@ -32,7 +31,7 @@ const highlightText = (text, query) => {
 
 const MOBILE_FONT_SIZES = [80, 90, 100, 110, 120];
 
-const VerseItem = memo(({ verseNum, text, zoomLevel, fontIndex, isDark, onToggleSelect, isSelected, showActions, onCopyAction, onShareAction, isMobile }) => {
+const VerseItem = memo(({ verseNum, text, zoomLevel, fontIndex, isDark, onToggleSelect, isSelected, showActions, onCopyAction, onShareAction, isMobile, language }) => {
   const fontSizeCss = isMobile ? `${MOBILE_FONT_SIZES[fontIndex]}%` : `${22 * (zoomLevel / 100)}px`;
   const desktopFontSize = 22 * (zoomLevel / 100);
   const verseNumSizeCss = isMobile ? '12px' : `${Math.max(12, desktopFontSize * 0.65)}px`;
@@ -56,11 +55,11 @@ const VerseItem = memo(({ verseNum, text, zoomLevel, fontIndex, isDark, onToggle
         <div className="absolute top-full right-4 sm:right-8 z-50 -mt-3 animate-in fade-in zoom-in duration-200">
           <div className={`flex items-center gap-1 p-1.5 rounded-xl shadow-lg border backdrop-blur-md ${isDark ? 'bg-gray-800/95 border-gray-700' : 'bg-white/95 border-gray-100'}`}>
             <button onClick={(e) => { e.stopPropagation(); onCopyAction(); }} className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-bold transition-colors outline-none ${isDark ? 'text-gray-300 hover:bg-[#D4AF37]/10 hover:text-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]' : 'text-[#54091b]/80 hover:bg-[#F4EFE7] hover:text-[#54091b]'}`}>
-              <Copy size={16} /> Copy
+              <Copy size={16} /> {language === "ta" ? "நகலெடு" : "Copy"}
             </button>
             <div className={`w-px h-4 ${isDark ? 'bg-gray-700' : 'bg-gray-200'}`}></div>
             <button onClick={(e) => { e.stopPropagation(); onShareAction(); }} className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-bold transition-colors outline-none ${isDark ? 'text-[#D4AF37] hover:bg-[#D4AF37]/10 hover:text-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]' : 'text-[#D4AF37] hover:bg-[#F4EFE7] hover:text-[#b8952a]'}`}>
-              <Image size={16} /> Share Image
+              <Image size={16} /> {language === "ta" ? "படமாகப் பகிர்" : "Share Image"}
             </button>
           </div>
         </div>
@@ -164,9 +163,21 @@ const CustomSelect = ({ value, options, onChange, isDark }) => {
 };
 
 export default function Bible() {
-  const { t } = useLanguage();
+  const [language, setLanguage] = useState(() => {
+    try {
+      const saved = localStorage.getItem("bible-page-language");
+      if (saved === "en" || saved === "ta") return saved;
+    } catch (e) {}
+    return "ta";
+  });
 
-  const [language, setLanguage] = useState("ta");
+  const handleLanguageChange = (newLang) => {
+    setLanguage(newLang);
+    try {
+      localStorage.setItem("bible-page-language", newLang);
+    } catch (e) {}
+    // Scoped strictly to Bible page: do not alter global website language
+  };
   const [fullBibleData, setFullBibleData] = useState({ en: null, ta: null });
   const [loading, setLoading] = useState(true);
 
@@ -417,28 +428,30 @@ export default function Bible() {
   const getNextLabel = useCallback(() => {
     const currentIndex = chaptersList.indexOf(selectedChapter);
     if (currentIndex < chaptersList.length - 1) {
-      return t("Next Chapter");
+      return language === "ta" ? "அடுத்த அதிகாரம்" : "Next Chapter";
     } else {
       const bookIndex = booksList.indexOf(selectedBook);
       if (bookIndex < booksList.length - 1) {
-        return `${t("Next Book")}: ${getBookName(booksList[bookIndex + 1], language)}`;
+        const nextBookLabel = language === "ta" ? "அடுத்த புத்தகம்" : "Next Book";
+        return `${nextBookLabel}: ${getBookName(booksList[bookIndex + 1], language)}`;
       }
     }
     return "";
-  }, [chaptersList, selectedChapter, booksList, selectedBook, language, t]);
+  }, [chaptersList, selectedChapter, booksList, selectedBook, language]);
 
   const getPrevLabel = useCallback(() => {
     const currentIndex = chaptersList.indexOf(selectedChapter);
     if (currentIndex > 0) {
-      return t("Previous Chapter");
+      return language === "ta" ? "முந்தைய அதிகாரம்" : "Previous Chapter";
     } else {
       const bookIndex = booksList.indexOf(selectedBook);
       if (bookIndex > 0) {
-        return `${t("Previous Book")}: ${getBookName(booksList[bookIndex - 1], language)}`;
+        const prevBookLabel = language === "ta" ? "முந்தைய புத்தகம்" : "Previous Book";
+        return `${prevBookLabel}: ${getBookName(booksList[bookIndex - 1], language)}`;
       }
     }
     return "";
-  }, [chaptersList, selectedChapter, booksList, selectedBook, language, t]);
+  }, [chaptersList, selectedChapter, booksList, selectedBook, language]);
 
   const handleToggleSelect = useCallback((verseNum) => {
     setSelectedVerses(prev => {
@@ -506,8 +519,10 @@ export default function Bible() {
     setSelectedVerses([]);
   }, [selectedVerses, currentVerses, selectedBook, selectedChapter, language]);
 
+  const chapterLabel = language === "ta" ? "அதிகாரம்" : "Chapter";
+  const searchPlaceholder = language === "ta" ? "முழு வேதாகமத்தையும் தேடுங்கள்" : "Search the entire Bible";
   const bookOptions = useMemo(() => booksList.map(b => ({ value: b, label: getBookName(b, language) })), [booksList, language]);
-  const chapterOptions = useMemo(() => chaptersList.map(c => ({ value: c, label: `${t("Chapter")} ${c}` })), [chaptersList, t]);
+  const chapterOptions = useMemo(() => chaptersList.map(c => ({ value: c, label: `${chapterLabel} ${c}` })), [chaptersList, chapterLabel]);
 
   const isDark = isDarkMode;
   const bgMain = isDark ? "bg-[#0f172a]" : "bg-[#F8F4EC]";
@@ -532,7 +547,7 @@ export default function Bible() {
             <Search size={16} className={`absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors ${isDark ? 'text-gray-400 group-focus-within:text-[#D4AF37]' : 'text-[#54091b]/50 group-focus-within:text-[#54091b]'}`} />
             <input
               type="text"
-              placeholder={t("Search the entire Bible...")}
+              placeholder={searchPlaceholder}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               onKeyDown={handleKeyDown}
@@ -572,7 +587,11 @@ export default function Bible() {
                   </div>
                 ) : (
                   <div className={`px-4 py-6 text-center text-sm ${isDark ? 'text-gray-400' : 'text-[#54091b]/60'}`}>
-                    No verses found.<br />Try another word.
+                    {language === "ta" ? (
+                      <>வசனங்கள் எதுவும் கிடைக்கவில்லை.<br />வேறு வார்த்தையை முயற்சிக்கவும்.</>
+                    ) : (
+                      <>No verses found.<br />Try another word.</>
+                    )}
                   </div>
                 )}
               </div>
@@ -582,17 +601,17 @@ export default function Bible() {
 
 
             <div className={`flex items-center gap-1 p-1.5 rounded-xl shrink-0 ${isDark ? 'bg-gray-800' : 'bg-[#F4EFE7] border border-[#54091b]/10'}`}>
-              <button onClick={() => setZoomLevel(prev => Math.max(50, prev - 10))} className={`p-1.5 rounded-lg transition-colors min-h-[32px] min-w-[32px] flex items-center justify-center outline-none ${isDark ? 'hover:bg-[#D4AF37]/10 text-gray-400 hover:text-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]' : 'hover:bg-white hover:shadow-sm text-[#54091b]/70 hover:text-[#54091b]'}`} title="Decrease zoom"><Minus size={16} /></button>
+              <button onClick={() => setZoomLevel(prev => Math.max(50, prev - 10))} className={`p-1.5 rounded-lg transition-colors min-h-[32px] min-w-[32px] flex items-center justify-center outline-none ${isDark ? 'hover:bg-[#D4AF37]/10 text-gray-400 hover:text-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]' : 'hover:bg-white hover:shadow-sm text-[#54091b]/70 hover:text-[#54091b]'}`} title={language === "ta" ? "பெரிதாக்குதலைக் குறைக்கவும்" : "Decrease zoom"}><Minus size={16} /></button>
               <span className={`text-xs font-bold w-12 text-center select-none ${isDark ? 'text-gray-300' : 'text-[#54091b]'}`}>{zoomLevel}%</span>
-              <button onClick={() => setZoomLevel(prev => Math.min(200, prev + 10))} className={`p-1.5 rounded-lg transition-colors min-h-[32px] min-w-[32px] flex items-center justify-center outline-none ${isDark ? 'hover:bg-[#D4AF37]/10 text-gray-400 hover:text-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]' : 'hover:bg-white hover:shadow-sm text-[#54091b]/70 hover:text-[#54091b]'}`} title="Increase zoom"><Plus size={16} /></button>
+              <button onClick={() => setZoomLevel(prev => Math.min(200, prev + 10))} className={`p-1.5 rounded-lg transition-colors min-h-[32px] min-w-[32px] flex items-center justify-center outline-none ${isDark ? 'hover:bg-[#D4AF37]/10 text-gray-400 hover:text-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]' : 'hover:bg-white hover:shadow-sm text-[#54091b]/70 hover:text-[#54091b]'}`} title={language === "ta" ? "பெரிதாக்குதலை அதிகரிக்கவும்" : "Increase zoom"}><Plus size={16} /></button>
               <div className={`w-px h-5 mx-1 ${isDark ? 'bg-gray-700' : 'bg-[#54091b]/20'}`}></div>
-              <button onClick={() => setZoomLevel(100)} className={`p-1.5 rounded-lg transition-colors flex items-center justify-center gap-1 min-h-[32px] min-w-[32px] outline-none ${isDark ? 'hover:bg-[#D4AF37]/10 text-gray-400 hover:text-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]' : 'hover:bg-white hover:shadow-sm text-[#54091b]/70 hover:text-[#54091b]'}`} title="Reset zoom"><RotateCcw size={14} /></button>
+              <button onClick={() => setZoomLevel(100)} className={`p-1.5 rounded-lg transition-colors flex items-center justify-center gap-1 min-h-[32px] min-w-[32px] outline-none ${isDark ? 'hover:bg-[#D4AF37]/10 text-gray-400 hover:text-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]' : 'hover:bg-white hover:shadow-sm text-[#54091b]/70 hover:text-[#54091b]'}`} title={language === "ta" ? "மீட்டமைக்கவும்" : "Reset zoom"}><RotateCcw size={14} /></button>
             </div>
             <div className={`flex items-center rounded-xl p-1 shrink-0 ${isDark ? 'bg-gray-800' : 'bg-[#F4EFE7] border border-[#54091b]/10'}`}>
-              <button onClick={() => setLanguage("ta")} className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all duration-300 text-center min-h-[32px] outline-none ${language === "ta" ? (isDark ? 'bg-[#D4AF37] text-gray-900 shadow-[0_0_8px_rgba(212,175,55,0.3)]' : 'bg-white text-[#54091b] shadow-sm') : (isDark ? 'text-gray-400 hover:text-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]' : 'text-[#54091b]/60 hover:text-[#54091b]')}`}>தமிழ்</button>
-              <button onClick={() => setLanguage("en")} className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all duration-300 text-center min-h-[32px] outline-none ${language === "en" ? (isDark ? 'bg-[#D4AF37] text-gray-900 shadow-[0_0_8px_rgba(212,175,55,0.3)]' : 'bg-white text-[#54091b] shadow-sm') : (isDark ? 'text-gray-400 hover:text-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]' : 'text-[#54091b]/60 hover:text-[#54091b]')}`}>EN</button>
+              <button onClick={() => handleLanguageChange("ta")} className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all duration-300 text-center min-h-[32px] outline-none ${language === "ta" ? (isDark ? 'bg-[#D4AF37] text-gray-900 shadow-[0_0_8px_rgba(212,175,55,0.3)]' : 'bg-white text-[#54091b] shadow-sm') : (isDark ? 'text-gray-400 hover:text-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]' : 'text-[#54091b]/60 hover:text-[#54091b]')}`}>தமிழ்</button>
+              <button onClick={() => handleLanguageChange("en")} className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all duration-300 text-center min-h-[32px] outline-none ${language === "en" ? (isDark ? 'bg-[#D4AF37] text-gray-900 shadow-[0_0_8px_rgba(212,175,55,0.3)]' : 'bg-white text-[#54091b] shadow-sm') : (isDark ? 'text-gray-400 hover:text-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]' : 'text-[#54091b]/60 hover:text-[#54091b]')}`}>EN</button>
             </div>
-            <button onClick={toggleTheme} className={`p-2.5 rounded-xl transition-all border-2 shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center outline-none ${isDark ? 'border-gray-700 bg-gray-800 text-[#D4AF37] hover:border-[#D4AF37] hover:bg-[#D4AF37]/10 focus:border-[#D4AF37] focus:shadow-[0_0_8px_rgba(212,175,55,0.3)]' : 'border-[#54091b]/10 bg-[#F4EFE7] text-[#54091b] hover:border-[#54091b]/30'}`} title="Toggle Theme">{isDark ? <Sun size={18} /> : <Moon size={18} />}</button>
+            <button onClick={toggleTheme} className={`p-2.5 rounded-xl transition-all border-2 shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center outline-none ${isDark ? 'border-gray-700 bg-gray-800 text-[#D4AF37] hover:border-[#D4AF37] hover:bg-[#D4AF37]/10 focus:border-[#D4AF37] focus:shadow-[0_0_8px_rgba(212,175,55,0.3)]' : 'border-[#54091b]/10 bg-[#F4EFE7] text-[#54091b] hover:border-[#54091b]/30'}`} title={language === "ta" ? "தீம் மாற்றவும்" : "Toggle Theme"}>{isDark ? <Sun size={18} /> : <Moon size={18} />}</button>
           </div>
         </div>
       </div>
@@ -608,7 +627,7 @@ export default function Bible() {
             <CustomSelect value={selectedBook} options={bookOptions} onChange={handleBookChange} isDark={isDark} />
           </div>
           <div className={`font-black text-lg whitespace-nowrap px-1 ${isDark ? 'text-white' : 'text-[#54091b]'}`}>
-            {t("Chapter")} {selectedChapter}
+            {chapterLabel} {selectedChapter}
           </div>
         </div>
 
@@ -617,7 +636,7 @@ export default function Bible() {
           <Search size={16} className={`absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors ${isDark ? 'text-gray-400 group-focus-within:text-[#D4AF37]' : 'text-[#54091b]/50 group-focus-within:text-[#54091b]'}`} />
           <input
             type="text"
-            placeholder={t("Search the entire Bible...")}
+            placeholder={searchPlaceholder}
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -657,7 +676,11 @@ export default function Bible() {
                 </div>
               ) : (
                 <div className={`px-4 py-6 text-center text-sm ${isDark ? 'text-gray-400' : 'text-[#54091b]/60'}`}>
-                  No verses found.<br />Try another word.
+                  {language === "ta" ? (
+                    <>வசனங்கள் எதுவும் கிடைக்கவில்லை.<br />வேறு வார்த்தையை முயற்சிக்கவும்.</>
+                  ) : (
+                    <>No verses found.<br />Try another word.</>
+                  )}
                 </div>
               )}
             </div>
@@ -677,8 +700,8 @@ export default function Bible() {
           </button>
 
           <div className={`flex flex-1 items-center rounded-xl p-1 min-h-[44px] shrink-0 ${isDark ? 'bg-gray-800' : 'bg-[#F4EFE7] border border-[#54091b]/10'}`}>
-            <button aria-label="Switch to Tamil" onClick={() => setLanguage("ta")} className={`flex-1 px-2 py-2 text-[11px] sm:text-xs font-bold rounded-lg transition-all duration-300 text-center min-w-[36px] outline-none ${language === "ta" ? (isDark ? 'bg-[#D4AF37] text-gray-900 shadow-[0_0_8px_rgba(212,175,55,0.3)]' : 'bg-white text-[#54091b] shadow-sm') : (isDark ? 'text-gray-400 hover:text-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]' : 'text-[#54091b]/60')}`}>TA</button>
-            <button aria-label="Switch to English" onClick={() => setLanguage("en")} className={`flex-1 px-2 py-2 text-[11px] sm:text-xs font-bold rounded-lg transition-all duration-300 text-center min-w-[36px] outline-none ${language === "en" ? (isDark ? 'bg-[#D4AF37] text-gray-900 shadow-[0_0_8px_rgba(212,175,55,0.3)]' : 'bg-white text-[#54091b] shadow-sm') : (isDark ? 'text-gray-400 hover:text-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]' : 'text-[#54091b]/60')}`}>EN</button>
+            <button aria-label="Switch to Tamil" onClick={() => handleLanguageChange("ta")} className={`flex-1 px-2 py-2 text-[11px] sm:text-xs font-bold rounded-lg transition-all duration-300 text-center min-w-[36px] outline-none ${language === "ta" ? (isDark ? 'bg-[#D4AF37] text-gray-900 shadow-[0_0_8px_rgba(212,175,55,0.3)]' : 'bg-white text-[#54091b] shadow-sm') : (isDark ? 'text-gray-400 hover:text-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]' : 'text-[#54091b]/60')}`}>TA</button>
+            <button aria-label="Switch to English" onClick={() => handleLanguageChange("en")} className={`flex-1 px-2 py-2 text-[11px] sm:text-xs font-bold rounded-lg transition-all duration-300 text-center min-w-[36px] outline-none ${language === "en" ? (isDark ? 'bg-[#D4AF37] text-gray-900 shadow-[0_0_8px_rgba(212,175,55,0.3)]' : 'bg-white text-[#54091b] shadow-sm') : (isDark ? 'text-gray-400 hover:text-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]' : 'text-[#54091b]/60')}`}>EN</button>
           </div>
 
           <div className={`flex flex-1 items-center rounded-xl p-1 min-h-[44px] shrink-0 ${isDark ? 'bg-gray-800' : 'bg-[#F4EFE7] border border-[#54091b]/10'}`}>
@@ -717,7 +740,7 @@ export default function Bible() {
                 <h2 className={`font-black tracking-tight flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-4 ${isDark ? 'text-white' : 'text-[#54091b]'}`}>
                   <span className="text-[24px] sm:text-5xl">{getBookName(selectedBook, language)}</span>
                   <span className="hidden sm:inline opacity-50">|</span>
-                  <span className="text-[18px] sm:text-5xl opacity-80 sm:opacity-100">{t("Chapter")} {selectedChapter}</span>
+                  <span className="text-[18px] sm:text-5xl opacity-80 sm:opacity-100">{chapterLabel} {selectedChapter}</span>
                 </h2>
                 <div className={`h-1 sm:h-1.5 w-16 sm:w-20 bg-[#D4AF37] mx-auto mt-6 sm:mt-8 rounded-full`}></div>
               </div>
@@ -738,6 +761,7 @@ export default function Bible() {
                     onCopyAction={handleCopySelection}
                     onShareAction={handleShareImage}
                     isMobile={isMobile}
+                    language={language}
                   />
                 ))}
               </div>
