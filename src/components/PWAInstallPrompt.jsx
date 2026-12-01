@@ -1,12 +1,33 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { X, Smartphone } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
+
+const isEligibleForCustomPrompt = (pathname) => {
+  if (typeof window === 'undefined') return false;
+  if (pathname.startsWith('/admin')) return false;
+  if (window.matchMedia('(display-mode: standalone)').matches || localStorage.getItem('pwaInstalled')) {
+    return false;
+  }
+  const cooldownEnd = localStorage.getItem('pwaCooldownEnd');
+  if (cooldownEnd && Date.now() < parseInt(cooldownEnd, 10)) {
+    return false;
+  }
+  return window.innerWidth <= 768;
+};
 
 export default function PWAInstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [showPrompt, setShowPrompt] = useState(false);
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith('/admin');
+  const pathnameRef = useRef(location.pathname);
+
+  useEffect(() => {
+    pathnameRef.current = location.pathname;
+    if (location.pathname.startsWith('/admin')) {
+      setShowPrompt(false);
+    }
+  }, [location.pathname]);
 
   useEffect(() => {
     if (window.matchMedia('(display-mode: standalone)').matches || localStorage.getItem('pwaInstalled')) {
@@ -14,6 +35,12 @@ export default function PWAInstallPrompt() {
     }
 
     const handleBeforeInstallPrompt = (e) => {
+      // Only intercept the browser prompt when our mobile custom install card can actually be shown.
+      // Calling e.preventDefault() on desktop, /admin routes, or during cooldown triggers unnecessary
+      // browser console warnings ("Banner not shown: beforeinstallpromptevent.preventDefault() called.").
+      if (!isEligibleForCustomPrompt(pathnameRef.current)) {
+        return;
+      }
       e.preventDefault();
       setDeferredPrompt(e);
     };
@@ -31,20 +58,11 @@ export default function PWAInstallPrompt() {
     let intervalId;
 
     const evaluateVisibility = () => {
-      if (window.matchMedia('(display-mode: standalone)').matches || localStorage.getItem('pwaInstalled')) {
+      if (!isEligibleForCustomPrompt(pathnameRef.current)) {
         setShowPrompt(false);
         return;
       }
-      
-      const cooldownEnd = localStorage.getItem('pwaCooldownEnd');
-      const now = new Date().getTime();
-      if (cooldownEnd && now < parseInt(cooldownEnd, 10)) {
-        setShowPrompt(false);
-        return;
-      }
-      
-      const isMobile = window.innerWidth <= 768;
-      setShowPrompt(isMobile);
+      setShowPrompt(true);
     };
 
     // Initial 60 second delay before first evaluation
@@ -63,22 +81,35 @@ export default function PWAInstallPrompt() {
   }, []);
 
   const handleInstallClick = async () => {
-    if (!deferredPrompt) return;
-    
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    
-    if (outcome === 'accepted') {
-      localStorage.setItem('pwaInstalled', 'true');
+    if (!deferredPrompt || typeof deferredPrompt.prompt !== 'function') {
       setShowPrompt(false);
+      setDeferredPrompt(null);
+      return;
     }
-    setDeferredPrompt(null);
+
+    try {
+      await deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+
+      if (choice?.outcome === 'accepted') {
+        localStorage.setItem('pwaInstalled', 'true');
+        setShowPrompt(false);
+      } else {
+        setShowPrompt(false);
+        const tenMinutesFromNow = Date.now() + 10 * 60 * 1000;
+        localStorage.setItem('pwaCooldownEnd', tenMinutesFromNow.toString());
+      }
+    } catch {
+      setShowPrompt(false);
+    } finally {
+      setDeferredPrompt(null);
+    }
   };
 
   const handleClose = () => {
     setShowPrompt(false);
     // Set 10 minute cooldown
-    const tenMinutesFromNow = new Date().getTime() + 10 * 60 * 1000;
+    const tenMinutesFromNow = Date.now() + 10 * 60 * 1000;
     localStorage.setItem('pwaCooldownEnd', tenMinutesFromNow.toString());
   };
 

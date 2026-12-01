@@ -6,6 +6,87 @@ import {
 } from "lucide-react";
 import { useConfirm } from "../../context/ConfirmContext";
 
+function useDebouncedThanglishAutoGen({
+  active,
+  tamilText,
+  lastSyncedTamilRef,
+  abortRef,
+  seqRef,
+  setLoading,
+  setError,
+  onGenerated,
+  delayMs = 1800,
+}) {
+  useEffect(() => {
+    const trimmed = (tamilText || "").trim();
+
+    if (!active) {
+      abortRef.current?.abort();
+      abortRef.current = null;
+      seqRef.current += 1;
+      setLoading(false);
+      return;
+    }
+
+    if (!trimmed) {
+      abortRef.current?.abort();
+      abortRef.current = null;
+      seqRef.current += 1;
+      lastSyncedTamilRef.current = "";
+      setLoading(false);
+      setError("");
+      return;
+    }
+
+    if (trimmed === lastSyncedTamilRef.current) {
+      return;
+    }
+
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setLoading(false);
+
+    const currentSeq = ++seqRef.current;
+    const timer = setTimeout(async () => {
+      const controller = new AbortController();
+      abortRef.current = controller;
+      lastSyncedTamilRef.current = trimmed;
+      setError("");
+      setLoading(true);
+
+      try {
+        const res = await API.post(
+          "/song-lyrics/regenerate-thanglish",
+          { lyricsTamil: tamilText, strictGemini: true },
+          { timeout: 12000, signal: controller.signal }
+        );
+        if (currentSeq !== seqRef.current) return;
+        const generated = res.data?.data?.lyricsThanglish || "";
+        if (!generated.trim()) {
+          throw new Error("Empty Thanglish response");
+        }
+        onGenerated(generated);
+      } catch (err) {
+        if (err?.code === "ERR_CANCELED" || err?.name === "CanceledError" || err?.name === "AbortError") {
+          return;
+        }
+        if (currentSeq !== seqRef.current) return;
+        setError(err?.response?.data?.message || "Thanglish generation failed. You can enter it manually or save Tamil lyrics directly.");
+      } finally {
+        if (currentSeq === seqRef.current) {
+          abortRef.current = null;
+          setLoading(false);
+        }
+      }
+    }, delayMs);
+
+    return () => {
+      clearTimeout(timer);
+      abortRef.current?.abort();
+    };
+  }, [active, tamilText]);
+}
+
 export default function SongLyrics() {
   const confirm = useConfirm();
   const [activeTab, setActiveTab] = useState("upload"); // 'upload' | 'list' | 'automation' | 'requests'
@@ -23,6 +104,12 @@ export default function SongLyrics() {
   const [isExtracting, setIsExtracting] = useState(false);
   const [duplicateFileError, setDuplicateFileError] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const isUploadingRef = useRef(false);
+  const [isAutoGeneratingUpload, setIsAutoGeneratingUpload] = useState(false);
+  const [uploadAutoGenError, setUploadAutoGenError] = useState("");
+  const uploadAutoAbortRef = useRef(null);
+  const uploadAutoSeqRef = useRef(0);
+  const lastAutoUploadTamilRef = useRef("");
   const [dragActive, setDragActive] = useState(false);
   const [isManualUpload, setIsManualUpload] = useState(false);
   
@@ -52,6 +139,12 @@ export default function SongLyrics() {
   const [isRegeneratingTitle, setIsRegeneratingTitle] = useState(false);
   const isRegeneratingTitleRef = useRef(false);
   const isRegeneratingRef = useRef(false);
+  const [editLyricsLoaded, setEditLyricsLoaded] = useState(false);
+  const [isAutoGeneratingEdit, setIsAutoGeneratingEdit] = useState(false);
+  const [editAutoGenError, setEditAutoGenError] = useState("");
+  const editAutoAbortRef = useRef(null);
+  const editAutoSeqRef = useRef(0);
+  const lastAutoEditTamilRef = useRef("");
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -140,9 +233,44 @@ export default function SongLyrics() {
   const currentSongs = songs.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
 
   /* =========================
-     LIVE TITLE TRANSLITERATION - REMOVED
-     Per requirements: Do not automatically regenerate when typing.
+     REAL-TIME DEBOUNCED AUTO THANGLISH GENERATION
   ========================= */
+  const cancelAutoGeneration = ({ abortRef, seqRef, setLoading }) => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    seqRef.current += 1;
+    setLoading(false);
+  };
+
+  useDebouncedThanglishAutoGen({
+    active: activeTab === "upload" && uploadStep === 2,
+    tamilText: uploadLyricsTamil,
+    lastSyncedTamilRef: lastAutoUploadTamilRef,
+    abortRef: uploadAutoAbortRef,
+    seqRef: uploadAutoSeqRef,
+    setLoading: setIsAutoGeneratingUpload,
+    setError: setUploadAutoGenError,
+    onGenerated: (generated) => {
+      setUploadLyricsThanglish(generated);
+      setUploadThanglishStatus("available");
+      setUploadThanglishSource("generated");
+    },
+  });
+
+  useDebouncedThanglishAutoGen({
+    active: Boolean(editingSong) && editLyricsLoaded,
+    tamilText: editLyricsTamil,
+    lastSyncedTamilRef: lastAutoEditTamilRef,
+    abortRef: editAutoAbortRef,
+    seqRef: editAutoSeqRef,
+    setLoading: setIsAutoGeneratingEdit,
+    setError: setEditAutoGenError,
+    onGenerated: (generated) => {
+      setEditLyricsThanglish(generated);
+      setEditThanglishStatus("available");
+      setEditThanglishSource("generated");
+    },
+  });
 
 
   /* =========================
@@ -287,16 +415,16 @@ export default function SongLyrics() {
         titleTamil = resolvedTamil;
         titleEnglish = resolvedEnglish;
 
-        if (!titleTamil || !titleEnglish) {
+        if (!titleTamil) {
           failed++;
-          addLog(file.name, 'failed', 'Could not determine both Tamil and Thanglish titles');
+          addLog(file.name, 'failed', 'Could not determine Tamil title');
           setAutomationProgress(prev => ({ ...prev, processed: i + 1, failed }));
           continue;
         }
 
         const saveFormData = new FormData();
         saveFormData.append("titleTamil", titleTamil.trim());
-        saveFormData.append("titleEnglish", titleEnglish.trim());
+        saveFormData.append("titleEnglish", (titleEnglish || "").trim());
         saveFormData.append("lyricsText", lyricsTamil);
         saveFormData.append("lyricsThanglish", lyricsThanglish);
         saveFormData.append("thanglishStatus", thanglishStatus);
@@ -345,6 +473,9 @@ export default function SongLyrics() {
       
       const { lyricsTamil, lyricsThanglish, thanglishStatus, thanglishSource } = res.data.data;
       
+      // Seed synced Tamil ref if Thanglish was already extracted; leave empty to allow auto-generation otherwise
+      lastAutoUploadTamilRef.current = (lyricsThanglish || "").trim() ? (lyricsTamil || "").trim() : "";
+      setUploadAutoGenError("");
       setUploadLyricsTamil(lyricsTamil || "");
       setUploadLyricsThanglish(lyricsThanglish || "");
       setUploadThanglishStatus(thanglishStatus || "needs_review");
@@ -368,6 +499,9 @@ export default function SongLyrics() {
   };
 
   const handleUploadThanglishChange = (val) => {
+    cancelAutoGeneration({ abortRef: uploadAutoAbortRef, seqRef: uploadAutoSeqRef, setLoading: setIsAutoGeneratingUpload });
+    lastAutoUploadTamilRef.current = uploadLyricsTamil.trim();
+    setUploadAutoGenError("");
     setUploadLyricsThanglish(val);
     setUploadThanglishSource("manual");
     if (val.trim()) {
@@ -403,18 +537,23 @@ export default function SongLyrics() {
 
   const handleRegenerateUploadLyrics = async () => {
     if (isRegeneratingRef.current) return;
+    cancelAutoGeneration({ abortRef: uploadAutoAbortRef, seqRef: uploadAutoSeqRef, setLoading: setIsAutoGeneratingUpload });
+    setUploadAutoGenError("");
     isRegeneratingRef.current = true;
     setIsRegenerating(true);
 
 
     try {
       const res = await API.post('/song-lyrics/regenerate-thanglish', { lyricsTamil: uploadLyricsTamil });
+      lastAutoUploadTamilRef.current = uploadLyricsTamil.trim();
       setUploadLyricsThanglish(res.data.data.lyricsThanglish);
       setUploadThanglishStatus("available");
       setUploadThanglishSource("generated");
       toast.success("Lyrics regenerated successfully!");
     } catch(e) {
-      toast.error(e.response?.data?.message || "Failed to generate lyrics.");
+      const errMsg = e.response?.data?.message || "Failed to generate lyrics.";
+      setUploadAutoGenError(errMsg);
+      toast.error(errMsg);
     } finally {
       isRegeneratingRef.current = false;
       setIsRegenerating(false);
@@ -424,8 +563,10 @@ export default function SongLyrics() {
   // Step 2: Final Submit
   const handleUploadSubmit = async (e) => {
     e.preventDefault();
-    if (!uploadTitleTamil.trim() || !uploadTitleEnglish.trim()) {
-      return toast.error("Both Tamil and English titles are required");
+    if (isUploadingRef.current) return;
+
+    if (!uploadTitleTamil.trim()) {
+      return toast.error("Tamil title is required");
     }
 
     if (isManualUpload && !uploadLyricsTamil.trim()) {
@@ -442,14 +583,19 @@ export default function SongLyrics() {
       return toast.error("File is missing. Please go back to step 1.");
     }
 
+    // Do not block saving if background auto-generation is still pending or in-flight
+    cancelAutoGeneration({ abortRef: uploadAutoAbortRef, seqRef: uploadAutoSeqRef, setLoading: setIsAutoGeneratingUpload });
+
+    isUploadingRef.current = true;
     setIsUploading(true);
+
     const formData = new FormData();
     formData.append("titleTamil", uploadTitleTamil.trim());
     formData.append("titleEnglish", uploadTitleEnglish.trim());
     formData.append("lyricsText", uploadLyricsTamil);
-    formData.append("lyricsThanglish", uploadLyricsThanglish);
-    formData.append("thanglishStatus", uploadThanglishStatus);
-    formData.append("thanglishSource", uploadThanglishSource);
+    formData.append("lyricsThanglish", uploadLyricsThanglish || "");
+    formData.append("thanglishStatus", uploadLyricsThanglish?.trim() ? uploadThanglishStatus : "needs_review");
+    formData.append("thanglishSource", uploadThanglishSource || "manual");
     formData.append("file", submitFile);
 
     try {
@@ -462,11 +608,15 @@ export default function SongLyrics() {
     } catch (err) {
       toast.error(err.response?.data?.message || "Unable to upload song.");
     } finally {
+      isUploadingRef.current = false;
       setIsUploading(false);
     }
   };
 
   const resetUploadState = () => {
+    cancelAutoGeneration({ abortRef: uploadAutoAbortRef, seqRef: uploadAutoSeqRef, setLoading: setIsAutoGeneratingUpload });
+    lastAutoUploadTamilRef.current = "";
+    setUploadAutoGenError("");
     setUploadStep(1);
     setSelectedFile(null);
     setIsManualUpload(false);
@@ -475,7 +625,6 @@ export default function SongLyrics() {
     setUploadTitleSource("generated");
     setUploadLyricsTamil("");
     setUploadLyricsThanglish("");
-    setUploadThanglishStatus("needs_review");
     setUploadThanglishStatus("needs_review");
     setUploadThanglishSource("manual");
   };
@@ -490,6 +639,9 @@ export default function SongLyrics() {
      EDIT / DELETE HANDLERS
   ========================= */
   const openEdit = async (song) => {
+    cancelAutoGeneration({ abortRef: editAutoAbortRef, seqRef: editAutoSeqRef, setLoading: setIsAutoGeneratingEdit });
+    setEditAutoGenError("");
+    setEditLyricsLoaded(false);
     setEditingSong(song);
     setEditTitleTamil(song.titleTamil || song.title || "");
     setEditTitleEnglish(song.titleEnglish || "");
@@ -500,16 +652,22 @@ export default function SongLyrics() {
     try {
       const res = await API.get(`/song-lyrics/${song._id}`);
       const data = res.data.data;
+      lastAutoEditTamilRef.current = (data.lyricsText || "").trim();
       setEditLyricsTamil(data.lyricsText || "");
       setEditLyricsThanglish(data.lyricsThanglish || "");
       setEditThanglishStatus(data.thanglishStatus || "needs_review");
       setEditThanglishSource(data.thanglishSource || "manual");
+      setEditLyricsLoaded(true);
     } catch(e) {
       toast.error("Failed to load full song details");
     }
   };
 
   const closeEdit = () => {
+    cancelAutoGeneration({ abortRef: editAutoAbortRef, seqRef: editAutoSeqRef, setLoading: setIsAutoGeneratingEdit });
+    setEditAutoGenError("");
+    setEditLyricsLoaded(false);
+    lastAutoEditTamilRef.current = "";
     setEditingSong(null);
     setEditTitleTamil("");
     setEditTitleEnglish("");
@@ -533,13 +691,10 @@ export default function SongLyrics() {
 
 
     try {
-      const res = await API.post('/song-lyrics/regenerate-thanglish', { songId: editingSong._id, lyricsTamil: editTitleTamil });
+      const res = await API.post('/song-lyrics/regenerate-thanglish', { lyricsTamil: editTitleTamil });
       setEditTitleEnglish(res.data.data.lyricsThanglish);
       setEditTitleSource("generated");
-      
-      // Update the local list so the table updates without refresh
-      setSongs(prev => prev.map(s => s._id === editingSong._id ? { ...s, titleEnglish: res.data.data.lyricsThanglish } : s));
-      toast.success("Title regenerated and saved successfully!");
+      toast.success("Title regenerated successfully!");
     } catch(e) {
       toast.error(e.response?.data?.message || "Failed to generate title.");
     } finally {
@@ -549,6 +704,9 @@ export default function SongLyrics() {
   };
 
   const handleEditThanglishChange = (val) => {
+    cancelAutoGeneration({ abortRef: editAutoAbortRef, seqRef: editAutoSeqRef, setLoading: setIsAutoGeneratingEdit });
+    lastAutoEditTamilRef.current = editLyricsTamil.trim();
+    setEditAutoGenError("");
     setEditLyricsThanglish(val);
     setEditThanglishSource("manual");
     if (val.trim()) {
@@ -560,12 +718,15 @@ export default function SongLyrics() {
 
   const handleRegenerateThanglish = async () => {
     if (isRegeneratingRef.current) return;
+    cancelAutoGeneration({ abortRef: editAutoAbortRef, seqRef: editAutoSeqRef, setLoading: setIsAutoGeneratingEdit });
+    setEditAutoGenError("");
     isRegeneratingRef.current = true;
     setIsRegenerating(true);
 
 
     try {
        const res = await API.post('/song-lyrics/regenerate-thanglish', { songId: editingSong._id, lyricsTamil: editLyricsTamil });
+       lastAutoEditTamilRef.current = editLyricsTamil.trim();
        setEditLyricsThanglish(res.data.data.lyricsThanglish);
        setEditThanglishStatus("available");
        setEditThanglishSource("generated");
@@ -575,7 +736,9 @@ export default function SongLyrics() {
        
        toast.success("Thanglish lyrics generated and saved successfully!");
     } catch(e) {
-       toast.error(e.response?.data?.message || "Failed to generate lyrics.");
+       const errMsg = e.response?.data?.message || "Failed to generate lyrics.";
+       setEditAutoGenError(errMsg);
+       toast.error(errMsg);
     } finally {
        isRegeneratingRef.current = false;
        setIsRegenerating(false);
@@ -584,9 +747,11 @@ export default function SongLyrics() {
 
   const handleEditSubmit = async (e) => {
     e.preventDefault();
-    if (!editTitleTamil.trim() || !editTitleEnglish.trim()) {
-      return toast.error("Both Tamil and English titles are required");
+    if (!editTitleTamil.trim()) {
+      return toast.error("Tamil title is required");
     }
+
+    cancelAutoGeneration({ abortRef: editAutoAbortRef, seqRef: editAutoSeqRef, setLoading: setIsAutoGeneratingEdit });
 
     setIsEditing(true);
     const formData = new FormData();
@@ -890,7 +1055,7 @@ export default function SongLyrics() {
                   <div>
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-2 gap-2 sm:gap-0">
                       <label className="block text-sm font-semibold text-slate-700">
-                        Song Title (English / Thanglish) <span className="text-red-500">*</span>
+                        Song Title (English / Thanglish) <span className="text-slate-400 font-normal">(Optional)</span>
                       </label>
                       <button
                         type="button"
@@ -909,7 +1074,6 @@ export default function SongLyrics() {
                       onChange={(e) => handleUploadTitleEnglishChange(e.target.value)}
                       placeholder="e.g. Aathumamae En Muzhu Ullamae"
                       className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-[#531B24] focus:outline-none focus:ring-1 focus:ring-[#531B24]"
-                      required
                     />
                   </div>
                 </div>
@@ -941,8 +1105,8 @@ export default function SongLyrics() {
                            className="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold px-2 py-1 rounded transition-colors disabled:opacity-50"
                            title="Regenerate Thanglish Lyrics"
                          >
-                           <RefreshCcw className={`w-3 h-3 ${isRegenerating ? 'animate-spin' : ''}`} />
-                           Regenerate
+                           <RefreshCcw className={`w-3 h-3 ${isRegenerating || isAutoGeneratingUpload ? 'animate-spin' : ''}`} />
+                           {isAutoGeneratingUpload ? "Generating..." : "Regenerate"}
                          </button>
                          {uploadThanglishSource === "generated" && (
                            <span className="text-[10px] sm:text-xs font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded uppercase tracking-wide">Auto-Generated</span>
@@ -959,13 +1123,16 @@ export default function SongLyrics() {
                       className="w-full rounded-xl border border-slate-200 p-4 text-sm focus:border-[#531B24] focus:outline-none focus:ring-1 focus:ring-[#531B24] admin-scrollbar"
                       placeholder="Thanglish lyrics will appear here..."
                     />
+                    {uploadAutoGenError && (
+                      <p className="mt-1.5 text-xs text-amber-700 font-medium">{uploadAutoGenError}</p>
+                    )}
                   </div>
                 </div>
 
                 <div className="pt-4 flex justify-end">
                   <button
                     type="submit"
-                    disabled={isUploading || !uploadTitleTamil || !uploadTitleEnglish}
+                    disabled={isUploading || !uploadTitleTamil.trim() || (isManualUpload && !uploadLyricsTamil.trim())}
                     className="w-full sm:w-auto justify-center rounded-xl bg-[#531B24] px-8 py-3.5 sm:py-3 text-sm font-bold text-white transition-all hover:bg-[#6c232f] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-md hover:shadow-lg"
                   >
                     {isUploading ? (
@@ -1405,7 +1572,7 @@ export default function SongLyrics() {
                 <div>
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-2 gap-2 sm:gap-0">
                     <label className="block text-sm font-semibold text-slate-700">
-                      Song Title (English / Thanglish) <span className="text-red-500">*</span>
+                      Song Title (English / Thanglish) <span className="text-slate-400 font-normal">(Optional)</span>
                     </label>
                     <button
                       type="button"
@@ -1423,7 +1590,6 @@ export default function SongLyrics() {
                     value={editTitleEnglish}
                     onChange={(e) => handleEditTitleEnglishChange(e.target.value)}
                     className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-[#531B24] focus:outline-none focus:ring-1 focus:ring-[#531B24]"
-                    required
                   />
                 </div>
               </div>
@@ -1459,8 +1625,8 @@ export default function SongLyrics() {
                         className="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold px-2 py-1 rounded transition-colors disabled:opacity-50"
                         title="Regenerate Thanglish"
                       >
-                        <RefreshCcw className={`w-3 h-3 ${isRegenerating ? 'animate-spin' : ''}`} />
-                        Regenerate
+                        <RefreshCcw className={`w-3 h-3 ${isRegenerating || isAutoGeneratingEdit ? 'animate-spin' : ''}`} />
+                        {isAutoGeneratingEdit ? "Generating..." : "Regenerate"}
                       </button>
                     </div>
                   </div>
@@ -1470,6 +1636,9 @@ export default function SongLyrics() {
                     rows={8}
                     className="w-full rounded-xl border border-slate-200 p-4 text-sm focus:border-[#531B24] focus:outline-none focus:ring-1 focus:ring-[#531B24] admin-scrollbar"
                   />
+                  {editAutoGenError && (
+                    <p className="mt-1.5 text-xs text-amber-700 font-medium">{editAutoGenError}</p>
+                  )}
                 </div>
               </div>
 
@@ -1508,7 +1677,7 @@ export default function SongLyrics() {
                 </button>
                 <button
                   type="submit"
-                  disabled={isEditing || !editTitleTamil || !editTitleEnglish}
+                  disabled={isEditing || !editTitleTamil.trim()}
                   className="w-full sm:w-auto justify-center rounded-xl bg-[#531B24] px-8 py-3.5 sm:py-3 text-sm font-bold text-white transition-all hover:bg-[#6c232f] disabled:opacity-50 flex items-center gap-2 shadow-md order-1 sm:order-2"
                 >
                   {isEditing ? (

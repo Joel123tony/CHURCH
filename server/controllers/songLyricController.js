@@ -5,7 +5,9 @@ import { extractLyricsText, generateSongPPT, generateTxtToPPT } from "../utils/p
 import fs from "fs";
 import { translate } from "@vitalets/google-translate-api";
 import crypto from "crypto";
+import mongoose from "mongoose";
 import { GoogleGenAI } from "@google/genai";
+import { tamilToThanglish } from "../utils/tamilToThanglish.js";
 
 /* =========================
    EXTRACT PREVIEW
@@ -113,100 +115,184 @@ export const extractPreview = async (req, res) => {
 ========================= */
 export const regenerateThanglish = async (req, res) => {
   try {
-    const { songId, lyricsTamil } = req.body;
-    
-    // Exact requested validation code and message
-    if (!lyricsTamil || typeof lyricsTamil !== 'string' || lyricsTamil.trim() === "") {
-      return res.status(422).json({ 
-        success: false, 
+    const { songId, lyricsTamil, strictGemini = false } = req.body;
+
+    if (!lyricsTamil || typeof lyricsTamil !== "string" || lyricsTamil.trim() === "") {
+      return res.status(422).json({
+        success: false,
         message: "Tamil lyrics are required",
-        code: "MISSING_LYRICS_TAMIL"
+        code: "MISSING_LYRICS_TAMIL",
       });
+    }
+
+    if (songId && !mongoose.isValidObjectId(songId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid songId provided",
+        code: "INVALID_SONG_ID",
+      });
+    }
+
+    let existingSong = null;
+    if (songId) {
+      existingSong = await SongLyric.findById(songId);
+      if (!existingSong) {
+        return res.status(404).json({
+          success: false,
+          message: "Song not found",
+          code: "SONG_NOT_FOUND",
+        });
+      }
     }
 
     let generatedThanglish = "";
     let errorReason = "";
+    let geminiErrorStatus = 502;
+    const GEMINI_TIMEOUT_MS = 10000;
 
     // 1. Try Gemini if configured
-    if (process.env.GEMINI_API_KEY) {
+    const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
+    if (geminiKey && geminiKey !== "your_gemini_api_key_here") {
+      let timeoutId;
       try {
-        const { GoogleGenAI } = await import("@google/genai");
-        const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+        const ai = new GoogleGenAI({ apiKey: geminiKey });
         const prompt = `Transliterate the following Tamil text into natural readable Thanglish using Latin characters. Do not translate the meaning. Preserve every line break and blank line exactly. Return only the transliterated text.
 Tamil Text:
 ${lyricsTamil}`;
 
-        const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash',
-            contents: prompt,
-            config: { temperature: 0.1 }
+        const timeoutPromise = new Promise((_, reject) => {
+          timeoutId = setTimeout(() => {
+            const timeoutErr = new Error("Gemini API request timed out");
+            timeoutErr.code = "GEMINI_TIMEOUT";
+            reject(timeoutErr);
+          }, GEMINI_TIMEOUT_MS);
         });
-        
-        if (response.text) {
-           generatedThanglish = response.text.replace(/```[\s\S]*?\n/g, '').replace(/```/g, '').trim();
+
+        const response = await Promise.race([
+          ai.models.generateContent({
+            model: "gemini-2.5-flash",
+            contents: prompt,
+            config: { temperature: 0.1 },
+          }),
+          timeoutPromise,
+        ]);
+
+        if (response?.text) {
+          generatedThanglish = response.text.replace(/```[\s\S]*?\n/g, "").replace(/```/g, "").trim();
         }
       } catch (geminiError) {
-        console.error("Gemini AI transliteration error:", geminiError);
-        errorReason = "Gemini AI failed: " + geminiError.message;
+        const msg = geminiError?.message || "Unknown Gemini error";
+        console.error("Gemini AI transliteration error:", msg);
+        errorReason = "Gemini AI failed: " + msg;
+        geminiErrorStatus = geminiError?.code === "GEMINI_TIMEOUT" ? 504 : 502;
+      } finally {
+        clearTimeout(timeoutId);
       }
     } else {
-      errorReason = "GEMINI_API_KEY environment variable is missing";
+      errorReason = "GEMINI_API_KEY environment variable is not configured";
+      geminiErrorStatus = 503;
     }
 
-    // 2. Fallback to direct Google Translate API (bypass library 429 blocks)
+    if (!generatedThanglish && strictGemini) {
+      return res.status(geminiErrorStatus).json({
+        success: false,
+        message: "Thanglish generation via Gemini failed.",
+        code: geminiErrorStatus === 504 ? "GEMINI_TIMEOUT" : "GEMINI_UNAVAILABLE",
+        reason: errorReason,
+      });
+    }
+
+    // 2. Fallback to Google Translate transliteration endpoint
     if (!generatedThanglish) {
       try {
         const axios = (await import("axios")).default;
-        const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=ta&tl=en&dt=t&dt=rm&q=' + encodeURIComponent(lyricsTamil);
-        const gtxRes = await axios.get(url, { timeout: 8000 });
-        
-        if (gtxRes.data && gtxRes.data[0]) {
-          const segments = gtxRes.data[0];
-          const translitSegment = segments.find(item => item[0] === null && typeof item[3] === 'string');
-          if (translitSegment) {
-            generatedThanglish = translitSegment[3];
+        const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=ta&tl=en&dt=t&dt=rm";
+        const body = new URLSearchParams({ q: lyricsTamil }).toString();
+        const gtxRes = await axios.post(url, body, {
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          timeout: 8000,
+        });
+
+        if (Array.isArray(gtxRes.data?.[0])) {
+          const translitParts = gtxRes.data[0]
+            .map((seg) => (Array.isArray(seg) && typeof seg[3] === "string" ? seg[3] : ""))
+            .filter(Boolean);
+          if (translitParts.length > 0) {
+            generatedThanglish = translitParts.join("\n").trim();
           }
         }
       } catch (gtxError) {
-        console.error("Google Translate Fallback error:", gtxError);
-        errorReason = errorReason ? `${errorReason} | Google Translate API failed: ${gtxError.message}` : `Google Translate API failed: ${gtxError.message}`;
+        console.warn("Google Translate fallback unavailable:", gtxError?.response?.status || gtxError?.message);
+        errorReason = errorReason
+          ? `${errorReason} | Google Translate API unavailable: ${gtxError?.message}`
+          : `Google Translate API unavailable: ${gtxError?.message}`;
       }
+    }
+
+    // 3. Deterministic phonetic Tamil-to-Thanglish fallback (never fails or rate-limits)
+    if (!generatedThanglish) {
+      generatedThanglish = tamilToThanglish(lyricsTamil).trim();
     }
 
     if (!generatedThanglish) {
-      return res.status(500).json({ 
-        success: false, 
-        message: "Failed to generate Thanglish. Configuration or API error.",
-        reason: errorReason
+      return res.status(500).json({
+        success: false,
+        message: "Failed to generate Thanglish. Please check the lyrics input.",
+        reason: errorReason,
       });
     }
-    
-    if (songId) {
-      const song = await SongLyric.findById(songId);
-      if (song) {
-        song.lyricsThanglish = generatedThanglish;
-        song.thanglishStatus = "available";
-        song.thanglishSource = "generated";
-        await song.save();
-      }
+
+    if (existingSong) {
+      existingSong.lyricsThanglish = generatedThanglish;
+      existingSong.thanglishStatus = "available";
+      existingSong.thanglishSource = "generated";
+      await existingSong.save();
     }
 
-    return res.status(200).json({ 
-      success: true, 
-      data: { 
-        lyricsThanglish: generatedThanglish, 
-        titleEnglish: generatedThanglish
-      } 
+    return res.status(200).json({
+      success: true,
+      data: {
+        lyricsThanglish: generatedThanglish,
+        titleEnglish: generatedThanglish,
+      },
     });
   } catch (err) {
-    console.error("Regenerate Thanglish error:", err);
-    return res.status(500).json({ success: false, message: "Thanglish regeneration failed: " + err.message });
+    console.error("Regenerate Thanglish error:", err?.message || err);
+    return res.status(500).json({
+      success: false,
+      message: "Thanglish regeneration failed: " + (err?.message || "Internal error"),
+    });
   }
 };
 
 /* =========================
    UPLOAD SONG
 ========================= */
+const VALID_THANGLISH_STATUSES = ["available", "needs_review"];
+const VALID_THANGLISH_SOURCES = ["generated", "manual", "extracted"];
+
+const normalizeOptionalString = (value) => (typeof value === "string" ? value : "");
+
+const findDuplicateSongByTitles = async ({ titleTamil, titleEnglish, excludeId = null }) => {
+  const escapeRegex = (string) => string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const orConditions = [];
+
+  if (titleTamil) {
+    const tamilRegex = new RegExp(`^${escapeRegex(titleTamil)}$`, "i");
+    orConditions.push({ titleTamil: tamilRegex }, { title: tamilRegex }, { titleEnglish: tamilRegex });
+  }
+
+  if (titleEnglish) {
+    const englishRegex = new RegExp(`^${escapeRegex(titleEnglish)}$`, "i");
+    orConditions.push({ titleEnglish: englishRegex }, { titleTamil: englishRegex });
+  }
+
+  if (orConditions.length === 0) return null;
+
+  const query = excludeId ? { _id: { $ne: excludeId }, $or: orConditions } : { $or: orConditions };
+  return SongLyric.findOne(query);
+};
+
 export const uploadSong = async (req, res) => {
   try {
     if (!req.file) {
@@ -214,23 +300,16 @@ export const uploadSong = async (req, res) => {
     }
     
     const { titleTamil, titleEnglish, lyricsText, lyricsThanglish, thanglishStatus, thanglishSource } = req.body;
+    const cleanTitleTamil = normalizeOptionalString(titleTamil).trim();
+    const cleanTitleEnglish = normalizeOptionalString(titleEnglish).trim();
 
-    if (!titleTamil || !titleEnglish) {
-       return res.status(400).json({ success: false, message: "Both Tamil and English titles are required" });
+    if (!cleanTitleTamil) {
+       return res.status(400).json({ success: false, message: "Tamil title is required" });
     }
 
-    const escapeRegex = (string) => string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const tamilRegex = new RegExp(`^${escapeRegex(titleTamil.trim())}$`, 'i');
-    const englishRegex = new RegExp(`^${escapeRegex(titleEnglish.trim())}$`, 'i');
-
-    const duplicateSong = await SongLyric.findOne({
-      $or: [
-        { titleTamil: tamilRegex },
-        { titleEnglish: englishRegex },
-        { title: tamilRegex },
-        { titleEnglish: tamilRegex },
-        { titleTamil: englishRegex }
-      ]
+    const duplicateSong = await findDuplicateSongByTitles({
+      titleTamil: cleanTitleTamil,
+      titleEnglish: cleanTitleEnglish,
     });
 
     if (duplicateSong) {
@@ -240,22 +319,32 @@ export const uploadSong = async (req, res) => {
     const fileBuffer = fs.readFileSync(req.file.path);
     const fileHash = crypto.createHash('sha256').update(fileBuffer).digest('hex');
 
-    // 1. Upload original file to Cloudinary as raw
+    // 1. Upload original file to storage as raw
     const result = await uploadToCloudinary(req.file.path, {
       folder: "mtc-padikuppam/song-lyrics",
       resource_type: "raw", // important for ppt/txt
     });
 
+    const cleanLyricsThanglish = normalizeOptionalString(lyricsThanglish);
+    const resolvedThanglishStatus = VALID_THANGLISH_STATUSES.includes(thanglishStatus)
+      ? thanglishStatus
+      : cleanLyricsThanglish.trim()
+        ? "available"
+        : "needs_review";
+    const resolvedThanglishSource = VALID_THANGLISH_SOURCES.includes(thanglishSource)
+      ? thanglishSource
+      : "manual";
+
     // 2. Save to DB
     const song = await SongLyric.create({
-      title: titleTamil, // fallback
-      normalizedTitle: titleTamil.toLowerCase(),
-      titleTamil,
-      titleEnglish,
-      lyricsText: lyricsText || "",
-      lyricsThanglish: lyricsThanglish || "",
-      thanglishStatus: thanglishStatus || "needs_review",
-      thanglishSource: thanglishSource || "manual",
+      title: cleanTitleTamil, // fallback
+      normalizedTitle: cleanTitleTamil.toLowerCase(),
+      titleTamil: cleanTitleTamil,
+      titleEnglish: cleanTitleEnglish,
+      lyricsText: normalizeOptionalString(lyricsText),
+      lyricsThanglish: cleanLyricsThanglish,
+      thanglishStatus: resolvedThanglishStatus,
+      thanglishSource: resolvedThanglishSource,
       originalFileUrl: result.url,
       originalFileType: req.file.originalname.split('.').pop().toLowerCase(),
       originalFileName: req.file.originalname,
@@ -337,21 +426,20 @@ export const updateSong = async (req, res) => {
     if (!song) return res.status(404).json({ success: false, message: "Song not found" });
 
     const { titleTamil, titleEnglish, lyricsText, lyricsThanglish, thanglishStatus, thanglishSource } = req.body;
+    const hasTitleTamil = titleTamil !== undefined;
+    const hasTitleEnglish = titleEnglish !== undefined;
+    const cleanTitleTamil = normalizeOptionalString(titleTamil).trim();
+    const cleanTitleEnglish = normalizeOptionalString(titleEnglish).trim();
 
-    if (titleTamil && titleEnglish) {
-      const escapeRegex = (string) => string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const tamilRegex = new RegExp(`^${escapeRegex(titleTamil.trim())}$`, 'i');
-      const englishRegex = new RegExp(`^${escapeRegex(titleEnglish.trim())}$`, 'i');
+    if (hasTitleTamil && !cleanTitleTamil) {
+      return res.status(400).json({ success: false, message: "Tamil title is required" });
+    }
 
-      const duplicateSong = await SongLyric.findOne({
-        _id: { $ne: req.params.id },
-        $or: [
-          { titleTamil: tamilRegex },
-          { titleEnglish: englishRegex },
-          { title: tamilRegex },
-          { titleEnglish: tamilRegex },
-          { titleTamil: englishRegex }
-        ]
+    if (cleanTitleTamil || cleanTitleEnglish) {
+      const duplicateSong = await findDuplicateSongByTitles({
+        titleTamil: cleanTitleTamil,
+        titleEnglish: cleanTitleEnglish,
+        excludeId: req.params.id,
       });
 
       if (duplicateSong) {
@@ -360,16 +448,22 @@ export const updateSong = async (req, res) => {
     }
 
     // Update fields if provided
-    if (titleTamil) {
-       song.title = titleTamil;
-       song.normalizedTitle = titleTamil.toLowerCase();
-       song.titleTamil = titleTamil;
+    if (cleanTitleTamil) {
+       song.title = cleanTitleTamil;
+       song.normalizedTitle = cleanTitleTamil.toLowerCase();
+       song.titleTamil = cleanTitleTamil;
     }
-    if (titleEnglish) song.titleEnglish = titleEnglish;
-    if (lyricsText !== undefined) song.lyricsText = lyricsText;
-    if (lyricsThanglish !== undefined) song.lyricsThanglish = lyricsThanglish;
-    if (thanglishStatus) song.thanglishStatus = thanglishStatus;
-    if (thanglishSource) song.thanglishSource = thanglishSource;
+    if (hasTitleEnglish) song.titleEnglish = cleanTitleEnglish;
+    if (lyricsText !== undefined) song.lyricsText = normalizeOptionalString(lyricsText);
+    if (lyricsThanglish !== undefined) {
+      const cleanLyricsThanglish = normalizeOptionalString(lyricsThanglish);
+      song.lyricsThanglish = cleanLyricsThanglish;
+      if (!VALID_THANGLISH_STATUSES.includes(thanglishStatus) && !cleanLyricsThanglish.trim()) {
+        song.thanglishStatus = "needs_review";
+      }
+    }
+    if (VALID_THANGLISH_STATUSES.includes(thanglishStatus)) song.thanglishStatus = thanglishStatus;
+    if (VALID_THANGLISH_SOURCES.includes(thanglishSource)) song.thanglishSource = thanglishSource;
 
     // Replace file if provided
     if (req.file) {
