@@ -1,0 +1,1244 @@
+{
+  "startedAt": "2026-12-01T13:41:13.257Z",
+  "isDryRun": true,
+  "totalDiscovered": 137,
+  "successful": 0,
+  "failed": 0,
+  "skipped": 137,
+  "details": [
+    {
+      "collection": "books",
+      "documentId": "6a9ce90ec54c13593cf445c2",
+      "fieldName": "pdfUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1788668173/mtc-padikuppam/books/pdfs/PKM_Sep_2026_1788668173338.pdf",
+      "targetKey": "mtc-padikuppam/books/pdfs/PKM_Sep_2026_1788668173338.pdf",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/books/pdfs/PKM_Sep_2026_1788668173338.pdf",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "books",
+      "documentId": "6a9ce90ec54c13593cf445c2",
+      "fieldName": "coverImageUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/image/upload/v1788668140/mtc-padikuppam/books/covers/img-out-1788668139331-ry38hh_fs78jq.webp",
+      "targetKey": "mtc-padikuppam/books/covers/img-out-1788668139331-ry38hh_fs78jq.webp",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/books/covers/img-out-1788668139331-ry38hh_fs78jq.webp",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "pastors",
+      "documentId": "6a24fc8e711875faf6bf1705",
+      "fieldName": "image",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/image/upload/v1795441380/mtc-padikuppam/pastors/profile-images/img-out-1795441378927-ues0zm_po1vnb.webp",
+      "targetKey": "mtc-padikuppam/pastors/profile-images/img-out-1795441378927-ues0zm_po1vnb.webp",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/pastors/profile-images/img-out-1795441378927-ues0zm_po1vnb.webp",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "galleries",
+      "documentId": "6a40a0e9a0531bac0a0b386c",
+      "fieldName": "url",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/image/upload/v1782620393/church/gallery/xycwokaeuafp1ftcb5jl.jpg",
+      "targetKey": "church/gallery/xycwokaeuafp1ftcb5jl.jpg",
+      "newUrl": "https://..r2.cloudflarestorage.com/church/gallery/xycwokaeuafp1ftcb5jl.jpg",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "galleries",
+      "documentId": "6a50c90793bc2d7c1c3dac12",
+      "fieldName": "url",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/video/upload/v1783679237/mtc-padikuppam/gallery/videos/c6pfaq8nz2dg2gkwm3uz.mp4",
+      "targetKey": "mtc-padikuppam/gallery/videos/c6pfaq8nz2dg2gkwm3uz.mp4",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/gallery/videos/c6pfaq8nz2dg2gkwm3uz.mp4",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "galleries",
+      "documentId": "6aaab84e823c0724cd710aa1",
+      "fieldName": "url",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/image/upload/v1789573197/mtc-padikuppam/gallery/images/img-out-1789573195560-dbfs3l_kooy7d.webp",
+      "targetKey": "mtc-padikuppam/gallery/images/img-out-1789573195560-dbfs3l_kooy7d.webp",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/gallery/images/img-out-1789573195560-dbfs3l_kooy7d.webp",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "galleries",
+      "documentId": "6aaab852823c0724cd710aa2",
+      "fieldName": "url",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/image/upload/v1789573202/mtc-padikuppam/gallery/images/img-out-1789573199867-q2fv7_uziovu.webp",
+      "targetKey": "mtc-padikuppam/gallery/images/img-out-1789573199867-q2fv7_uziovu.webp",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/gallery/images/img-out-1789573199867-q2fv7_uziovu.webp",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "galleries",
+      "documentId": "6aaab856823c0724cd710aa3",
+      "fieldName": "url",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/image/upload/v1789573205/mtc-padikuppam/gallery/images/img-out-1789573204192-ew8dup_fupyii.webp",
+      "targetKey": "mtc-padikuppam/gallery/images/img-out-1789573204192-ew8dup_fupyii.webp",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/gallery/images/img-out-1789573204192-ew8dup_fupyii.webp",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "galleries",
+      "documentId": "6b06e7cedebc74bf5deb987f",
+      "fieldName": "url",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/video/upload/v1795614668/mtc-padikuppam/gallery/videos/vid-out-1795614565885-a6pmb_byxhpb.mp4",
+      "targetKey": "mtc-padikuppam/gallery/videos/vid-out-1795614565885-a6pmb_byxhpb.mp4",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/gallery/videos/vid-out-1795614565885-a6pmb_byxhpb.mp4",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aac1b9ec084476c48952984",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789664156/mtc-padikuppam/song-lyrics/file-1789664156259-251372699-___________________________________________________________________ag5tz5.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789664156259-251372699-___________________________________________________________________ag5tz5.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789664156259-251372699-___________________________________________________________________ag5tz5.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aac1cd1c084476c48952985",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789664464/mtc-padikuppam/song-lyrics/file-1789664462299-647512735-____________________________________________kurzch.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789664462299-647512735-____________________________________________kurzch.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789664462299-647512735-____________________________________________kurzch.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aac1d8ac084476c48952986",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789664648/mtc-padikuppam/song-lyrics/file-1789664646085-378487631-._____________________________________________________________________tsyn9a.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789664646085-378487631-._____________________________________________________________________tsyn9a.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789664646085-378487631-._____________________________________________________________________tsyn9a.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aac1db9c084476c48952987",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789664695/mtc-padikuppam/song-lyrics/file-1789664693943-79705973-aa_karthave_thalmayaga_mloibu.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789664693943-79705973-aa_karthave_thalmayaga_mloibu.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789664693943-79705973-aa_karthave_thalmayaga_mloibu.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aac1f50c084476c48952988",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789665102/mtc-padikuppam/song-lyrics/file-1789665087143-793767595-Arathippen_Naan_Arathippen_x4su1g.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789665087143-793767595-Arathippen_Naan_Arathippen_x4su1g.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789665087143-793767595-Arathippen_Naan_Arathippen_x4su1g.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aac22b7a32766ff244d7665",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789665974/mtc-padikuppam/song-lyrics/file-1789665973194-652733434-Jeyam_Kodukkum_Devanukku_bjiuds.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789665973194-652733434-Jeyam_Kodukkum_Devanukku_bjiuds.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789665973194-652733434-Jeyam_Kodukkum_Devanukku_bjiuds.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aac2499a32766ff244d7666",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789666455/mtc-padikuppam/song-lyrics/file-1789666453317-864263097-_______________________________________________________________________________________________cmvt9g.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789666453317-864263097-_______________________________________________________________________________________________cmvt9g.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789666453317-864263097-_______________________________________________________________________________________________cmvt9g.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aac2699a32766ff244d7667",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789666967/mtc-padikuppam/song-lyrics/file-1789666965350-723731176-Bethalayil_piranthavarai_hfavis.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789666965350-723731176-Bethalayil_piranthavarai_hfavis.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789666965350-723731176-Bethalayil_piranthavarai_hfavis.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aac26b6a32766ff244d7668",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789666996/mtc-padikuppam/song-lyrics/file-1789666994194-852175512-yennaku_yaar_undu_hgl4yr.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789666994194-852175512-yennaku_yaar_undu_hgl4yr.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789666994194-852175512-yennaku_yaar_undu_hgl4yr.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aac278c51ecf45ee2186395",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789667212/mtc-padikuppam/song-lyrics/file-1789667211513-988695811-Nandriyaal_Thudhi_Paadu_m3xlzg.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789667211513-988695811-Nandriyaal_Thudhi_Paadu_m3xlzg.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789667211513-988695811-Nandriyaal_Thudhi_Paadu_m3xlzg.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad411541172430acb42b2b",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789739285/mtc-padikuppam/song-lyrics/file-1789739284798-324474629-Aanandha_Kalippulla_Udhadugalal_locfol.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789739284798-324474629-Aanandha_Kalippulla_Udhadugalal_locfol.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789739284798-324474629-Aanandha_Kalippulla_Udhadugalal_locfol.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad412541172430acb42b2c",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789739301/mtc-padikuppam/song-lyrics/file-1789739300839-389192328-Aarivar_Aaraaro_mydhxr.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789739300839-389192328-Aarivar_Aaraaro_mydhxr.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789739300839-389192328-Aarivar_Aaraaro_mydhxr.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad414641172430acb42b2d",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789739334/mtc-padikuppam/song-lyrics/file-1789739333943-93640545-Adaikalame_Umathadimai_yshn94.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789739333943-93640545-Adaikalame_Umathadimai_yshn94.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789739333943-93640545-Adaikalame_Umathadimai_yshn94.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad415e41172430acb42b2e",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789739357/mtc-padikuppam/song-lyrics/file-1789739357077-331734808-Alaganavar_Arumaiyanavar_sdg14o.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789739357077-331734808-Alaganavar_Arumaiyanavar_sdg14o.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789739357077-331734808-Alaganavar_Arumaiyanavar_sdg14o.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad4bca5d49b0c73f692384",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789742025/mtc-padikuppam/song-lyrics/file-1789742024712-328626772-Bakthare_Vaarum_Aasai_xgf8wn.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789742024712-328626772-Bakthare_Vaarum_Aasai_xgf8wn.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789742024712-328626772-Bakthare_Vaarum_Aasai_xgf8wn.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad4f775d49b0c73f692385",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789742967/mtc-padikuppam/song-lyrics/file-1789742965170-313033795-Kakkum_karangal_wtepy1.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789742965170-313033795-Kakkum_karangal_wtepy1.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789742965170-313033795-Kakkum_karangal_wtepy1.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad57df5d49b0c73f692386",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745119/mtc-padikuppam/song-lyrics/file-1789745117935-214420272-Athi_Mangkala_Karanane_dcblng.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745117935-214420272-Athi_Mangkala_Karanane_dcblng.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745117935-214420272-Athi_Mangkala_Karanane_dcblng.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad57e15d49b0c73f692387",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745121/mtc-padikuppam/song-lyrics/file-1789745120873-200120484-Athimaram_Thulir_Vidamal_Ponalum_yywfmp.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745120873-200120484-Athimaram_Thulir_Vidamal_Ponalum_yywfmp.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745120873-200120484-Athimaram_Thulir_Vidamal_Ponalum_yywfmp.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad57e45d49b0c73f692388",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745124/mtc-padikuppam/song-lyrics/file-1789745123864-43747601-Azhaithavare_Azhaithavare_htjtpj.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745123864-43747601-Azhaithavare_Azhaithavare_htjtpj.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745123864-43747601-Azhaithavare_Azhaithavare_htjtpj.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad57e75d49b0c73f692389",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745127/mtc-padikuppam/song-lyrics/file-1789745126923-536360264-Devanuke_Magimai_zkbxaf.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745126923-536360264-Devanuke_Magimai_zkbxaf.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745126923-536360264-Devanuke_Magimai_zkbxaf.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad57ea5d49b0c73f69238a",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745129/mtc-padikuppam/song-lyrics/file-1789745129182-697653798-enai_vidukodugathevar_mmuj3l.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745129182-697653798-enai_vidukodugathevar_mmuj3l.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745129182-697653798-enai_vidukodugathevar_mmuj3l.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad57eb5d49b0c73f69238b",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745131/mtc-padikuppam/song-lyrics/file-1789745131297-149966285-Ennai_marava_yesu_natha_icvfuf.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745131297-149966285-Ennai_marava_yesu_natha_icvfuf.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745131297-149966285-Ennai_marava_yesu_natha_icvfuf.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad57ed5d49b0c73f69238c",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745133/mtc-padikuppam/song-lyrics/file-1789745132979-186552229-Ennai_Nirappum_Yesu_Deivame_q2msho.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745132979-186552229-Ennai_Nirappum_Yesu_Deivame_q2msho.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745132979-186552229-Ennai_Nirappum_Yesu_Deivame_q2msho.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad57f05d49b0c73f69238d",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745135/mtc-padikuppam/song-lyrics/file-1789745135056-181626008-Ennai_Thedi_Yesu_Vanthar_zlxcdx.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745135056-181626008-Ennai_Thedi_Yesu_Vanthar_zlxcdx.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745135056-181626008-Ennai_Thedi_Yesu_Vanthar_zlxcdx.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad57f15d49b0c73f69238e",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745137/mtc-padikuppam/song-lyrics/file-1789745137190-176582672-Ennalume_thuthipai_toyrpv.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745137190-176582672-Ennalume_thuthipai_toyrpv.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745137190-176582672-Ennalume_thuthipai_toyrpv.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad57f35d49b0c73f69238f",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745138/mtc-padikuppam/song-lyrics/file-1789745138220-789445070-enthen_ulam_puthu_kaviyala_ta5pkl.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745138220-789445070-enthen_ulam_puthu_kaviyala_ta5pkl.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745138220-789445070-enthen_ulam_puthu_kaviyala_ta5pkl.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad57f45d49b0c73f692390",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745140/mtc-padikuppam/song-lyrics/file-1789745139854-515889151-enthen_ulam_theingu_song_oo4ldj.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745139854-515889151-enthen_ulam_theingu_song_oo4ldj.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745139854-515889151-enthen_ulam_theingu_song_oo4ldj.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad57f65d49b0c73f692391",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745142/mtc-padikuppam/song-lyrics/file-1789745141909-840414004-Inba_Yesu_Raja_vai_Naan_Parthal_Pothum_kxdw2m.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745141909-840414004-Inba_Yesu_Raja_vai_Naan_Parthal_Pothum_kxdw2m.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745141909-840414004-Inba_Yesu_Raja_vai_Naan_Parthal_Pothum_kxdw2m.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad57fe5d49b0c73f692393",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745149/mtc-padikuppam/song-lyrics/file-1789745149294-124461737-Iratcha_Perumanae_Paarum_nu0v98.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745149294-124461737-Iratcha_Perumanae_Paarum_nu0v98.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745149294-124461737-Iratcha_Perumanae_Paarum_nu0v98.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad57ff5d49b0c73f692394",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745151/mtc-padikuppam/song-lyrics/file-1789745151053-647158786-ITHUVARAI_ENAI_NADATHIYATHERKU_gt3lfn.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745151053-647158786-ITHUVARAI_ENAI_NADATHIYATHERKU_gt3lfn.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745151053-647158786-ITHUVARAI_ENAI_NADATHIYATHERKU_gt3lfn.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58015d49b0c73f692395",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745152/mtc-padikuppam/song-lyrics/file-1789745152726-965390669-Kaarirul_Vaelaiyil_Kadum_Kulir_dh1bf4.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745152726-965390669-Kaarirul_Vaelaiyil_Kadum_Kulir_dh1bf4.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745152726-965390669-Kaarirul_Vaelaiyil_Kadum_Kulir_dh1bf4.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58035d49b0c73f692396",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745154/mtc-padikuppam/song-lyrics/file-1789745154592-533587133-Karpaaraiyin_Mael_vqpgtq.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745154592-533587133-Karpaaraiyin_Mael_vqpgtq.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745154592-533587133-Karpaaraiyin_Mael_vqpgtq.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58055d49b0c73f692397",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745157/mtc-padikuppam/song-lyrics/file-1789745156800-486899325-konja_kalam_yesuvukaga_ermqgm.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745156800-486899325-konja_kalam_yesuvukaga_ermqgm.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745156800-486899325-konja_kalam_yesuvukaga_ermqgm.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58075d49b0c73f692398",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745158/mtc-padikuppam/song-lyrics/file-1789745158678-728033664-Kuyavane_Kuyavane_Padaippin_ms8h9v.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745158678-728033664-Kuyavane_Kuyavane_Padaippin_ms8h9v.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745158678-728033664-Kuyavane_Kuyavane_Padaippin_ms8h9v.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58095d49b0c73f692399",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745160/mtc-padikuppam/song-lyrics/file-1789745160334-844312773-Maankal_Neeroetai_Vaanjiththu_htoobt.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745160334-844312773-Maankal_Neeroetai_Vaanjiththu_htoobt.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745160334-844312773-Maankal_Neeroetai_Vaanjiththu_htoobt.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad580e5d49b0c73f69239b",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745165/mtc-padikuppam/song-lyrics/file-1789745165460-484122238-Nal_Meetpar_Patcham_Nillum_hozvzi.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745165460-484122238-Nal_Meetpar_Patcham_Nillum_hozvzi.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745165460-484122238-Nal_Meetpar_Patcham_Nillum_hozvzi.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58105d49b0c73f69239c",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745167/mtc-padikuppam/song-lyrics/file-1789745167379-138156941-Nandri_Bali_Nandri_Bali_brrnyw.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745167379-138156941-Nandri_Bali_Nandri_Bali_brrnyw.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745167379-138156941-Nandri_Bali_Nandri_Bali_brrnyw.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58155d49b0c73f69239e",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745173/mtc-padikuppam/song-lyrics/file-1789745172985-367052926-NANDRIYODU_NA_THUTHIPADIDA_ywrx96.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745172985-367052926-NANDRIYODU_NA_THUTHIPADIDA_ywrx96.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745172985-367052926-NANDRIYODU_NA_THUTHIPADIDA_ywrx96.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58175d49b0c73f69239f",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745174/mtc-padikuppam/song-lyrics/file-1789745174419-812276455-Nandriyodu_Naan_Thuthi_Paaduven_qzop11.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745174419-812276455-Nandriyodu_Naan_Thuthi_Paaduven_qzop11.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745174419-812276455-Nandriyodu_Naan_Thuthi_Paaduven_qzop11.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad581a5d49b0c73f6923a0",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745177/mtc-padikuppam/song-lyrics/file-1789745177427-796210668-Nee_Illatha_Naalellam_emsdse.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745177427-796210668-Nee_Illatha_Naalellam_emsdse.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745177427-796210668-Nee_Illatha_Naalellam_emsdse.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad581c5d49b0c73f6923a1",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745180/mtc-padikuppam/song-lyrics/file-1789745180175-827368854-oru_naalum__ennai__marava_sjuays.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745180175-827368854-oru_naalum__ennai__marava_sjuays.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745180175-827368854-oru_naalum__ennai__marava_sjuays.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad581e5d49b0c73f6923a2",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745182/mtc-padikuppam/song-lyrics/file-1789745181773-39063194-Pakthare_Vaarum_xohums.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745181773-39063194-Pakthare_Vaarum_xohums.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745181773-39063194-Pakthare_Vaarum_xohums.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58205d49b0c73f6923a3",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745183/mtc-padikuppam/song-lyrics/file-1789745183533-887346338-parisuthem_para_vanthitirgala_jkdgwh.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745183533-887346338-parisuthem_para_vanthitirgala_jkdgwh.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745183533-887346338-parisuthem_para_vanthitirgala_jkdgwh.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58225d49b0c73f6923a4",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745186/mtc-padikuppam/song-lyrics/file-1789745184976-642973348-pava_sanjalathai_nika_song_dzmuvq.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745184976-642973348-pava_sanjalathai_nika_song_dzmuvq.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745184976-642973348-pava_sanjalathai_nika_song_dzmuvq.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58245d49b0c73f6923a5",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745187/mtc-padikuppam/song-lyrics/file-1789745187361-677551147-Piranthar_Piranthar_lnw8cn.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745187361-677551147-Piranthar_Piranthar_lnw8cn.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745187361-677551147-Piranthar_Piranthar_lnw8cn.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58255d49b0c73f6923a6",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745189/mtc-padikuppam/song-lyrics/file-1789745189140-617250116-potri_thuthipom_em_deva_qhywtr.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745189140-617250116-potri_thuthipom_em_deva_qhywtr.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745189140-617250116-potri_thuthipom_em_deva_qhywtr.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58275d49b0c73f6923a7",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745191/mtc-padikuppam/song-lyrics/file-1789745190901-338133395-Santhosham_Ponguthae_eqveti.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745190901-338133395-Santhosham_Ponguthae_eqveti.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745190901-338133395-Santhosham_Ponguthae_eqveti.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58295d49b0c73f6923a8",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745192/mtc-padikuppam/song-lyrics/file-1789745192739-769772096-Seer_Yesu_Nathanukku_tp33zf.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745192739-769772096-Seer_Yesu_Nathanukku_tp33zf.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745192739-769772096-Seer_Yesu_Nathanukku_tp33zf.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad582a5d49b0c73f6923a9",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745194/mtc-padikuppam/song-lyrics/file-1789745194114-636101213-Seermigu_Vaan_Puvi_Deva_ckj8fo.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745194114-636101213-Seermigu_Vaan_Puvi_Deva_ckj8fo.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745194114-636101213-Seermigu_Vaan_Puvi_Deva_ckj8fo.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad582c5d49b0c73f6923aa",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745195/mtc-padikuppam/song-lyrics/file-1789745195694-18868833-Thirukarathal_Thangi_Ennai_xdzsuc.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745195694-18868833-Thirukarathal_Thangi_Ennai_xdzsuc.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745195694-18868833-Thirukarathal_Thangi_Ennai_xdzsuc.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad582e5d49b0c73f6923ab",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745197/mtc-padikuppam/song-lyrics/file-1789745197313-404434-Thooyathi_Thooyavare_cbqw5c.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745197313-404434-Thooyathi_Thooyavare_cbqw5c.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745197313-404434-Thooyathi_Thooyavare_cbqw5c.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad582f5d49b0c73f6923ac",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745199/mtc-padikuppam/song-lyrics/file-1789745199237-114939031-Thuthi_eduthal_sathan_oduvan_boiktf.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745199237-114939031-Thuthi_eduthal_sathan_oduvan_boiktf.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745199237-114939031-Thuthi_eduthal_sathan_oduvan_boiktf.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58325d49b0c73f6923ad",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745201/mtc-padikuppam/song-lyrics/file-1789745201114-64517909-Yesu_Raja_Vanthirukirar_embzuw.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745201114-64517909-Yesu_Raja_Vanthirukirar_embzuw.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745201114-64517909-Yesu_Raja_Vanthirukirar_embzuw.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58335d49b0c73f6923ae",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745203/mtc-padikuppam/song-lyrics/file-1789745202972-373697376-Yesu_Rajanin_Thiruvadikku_ams8cy.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745202972-373697376-Yesu_Rajanin_Thiruvadikku_ams8cy.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745202972-373697376-Yesu_Rajanin_Thiruvadikku_ams8cy.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58355d49b0c73f6923af",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745204/mtc-padikuppam/song-lyrics/file-1789745204657-864359060-Yesuvai_Pol_Allagullor_bpprjd.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745204657-864359060-Yesuvai_Pol_Allagullor_bpprjd.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745204657-864359060-Yesuvai_Pol_Allagullor_bpprjd.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58375d49b0c73f6923b0",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745207/mtc-padikuppam/song-lyrics/file-1789745206814-440293595-___________________________________________________________________________wlxygo.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745206814-440293595-___________________________________________________________________________wlxygo.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745206814-440293595-___________________________________________________________________________wlxygo.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad583c5d49b0c73f6923b1",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745211/mtc-padikuppam/song-lyrics/file-1789745211409-869247849-_________________________________________________________x1kazb.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745211409-869247849-_________________________________________________________x1kazb.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745211409-869247849-_________________________________________________________x1kazb.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad583d5d49b0c73f6923b2",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745213/mtc-padikuppam/song-lyrics/file-1789745213045-767479245-______________________________________________________________________________________________opnvos.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745213045-767479245-______________________________________________________________________________________________opnvos.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745213045-767479245-______________________________________________________________________________________________opnvos.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58415d49b0c73f6923b3",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745216/mtc-padikuppam/song-lyrics/file-1789745216512-33256007-__________________________________________________________________vep23u.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745216512-33256007-__________________________________________________________________vep23u.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745216512-33256007-__________________________________________________________________vep23u.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58435d49b0c73f6923b4",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745218/mtc-padikuppam/song-lyrics/file-1789745218735-286825041-__________________________________________________________________z0qs7a.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745218735-286825041-__________________________________________________________________z0qs7a.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745218735-286825041-__________________________________________________________________z0qs7a.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58455d49b0c73f6923b5",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745220/mtc-padikuppam/song-lyrics/file-1789745220673-840478199-___________________________________________________________________________________________rctcrq.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745220673-840478199-___________________________________________________________________________________________rctcrq.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745220673-840478199-___________________________________________________________________________________________rctcrq.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58475d49b0c73f6923b6",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745223/mtc-padikuppam/song-lyrics/file-1789745222973-10021161-____________________________________________sxrhbk.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745222973-10021161-____________________________________________sxrhbk.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745222973-10021161-____________________________________________sxrhbk.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad584b5d49b0c73f6923b7",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745227/mtc-padikuppam/song-lyrics/file-1789745227014-269597820-_________________________________________________________________________vyosum.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745227014-269597820-_________________________________________________________________________vyosum.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745227014-269597820-_________________________________________________________________________vyosum.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad584d5d49b0c73f6923b8",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745229/mtc-padikuppam/song-lyrics/file-1789745228954-481160830-_____________________________________________________h0k5pk.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745228954-481160830-_____________________________________________________h0k5pk.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745228954-481160830-_____________________________________________________h0k5pk.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad584f5d49b0c73f6923b9",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745230/mtc-padikuppam/song-lyrics/file-1789745230710-934357552-__________________________________________________________________nsyywd.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745230710-934357552-__________________________________________________________________nsyywd.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745230710-934357552-__________________________________________________________________nsyywd.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58515d49b0c73f6923ba",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745232/mtc-padikuppam/song-lyrics/file-1789745232736-205365590-_________________________________________wmvdnv.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745232736-205365590-_________________________________________wmvdnv.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745232736-205365590-_________________________________________wmvdnv.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58545d49b0c73f6923bb",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745235/mtc-padikuppam/song-lyrics/file-1789745235221-42215191-______________________________________f9kunz.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745235221-42215191-______________________________________f9kunz.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745235221-42215191-______________________________________f9kunz.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58565d49b0c73f6923bc",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745237/mtc-padikuppam/song-lyrics/file-1789745237465-755438428-______________________________________________________________________________nl9iel.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745237465-755438428-______________________________________________________________________________nl9iel.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745237465-755438428-______________________________________________________________________________nl9iel.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58585d49b0c73f6923bd",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745239/mtc-padikuppam/song-lyrics/file-1789745239713-381468400-______________________________________________________dgvfyn.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745239713-381468400-______________________________________________________dgvfyn.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745239713-381468400-______________________________________________________dgvfyn.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad585c5d49b0c73f6923bf",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745243/mtc-padikuppam/song-lyrics/file-1789745243704-446094064-__________________________________________________________________________________________________________________________uzlgzf.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745243704-446094064-__________________________________________________________________________________________________________________________uzlgzf.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745243704-446094064-__________________________________________________________________________________________________________________________uzlgzf.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad585e5d49b0c73f6923c0",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745245/mtc-padikuppam/song-lyrics/file-1789745245690-185903342-_____________________________________________________________________l2e4eu.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745245690-185903342-_____________________________________________________________________l2e4eu.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745245690-185903342-_____________________________________________________________________l2e4eu.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58605d49b0c73f6923c1",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745247/mtc-padikuppam/song-lyrics/file-1789745247544-229350897-_______________________________________________________________sige1s.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745247544-229350897-_______________________________________________________________sige1s.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745247544-229350897-_______________________________________________________________sige1s.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58625d49b0c73f6923c2",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745250/mtc-padikuppam/song-lyrics/file-1789745249830-371889466-____________________________zrjhag.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745249830-371889466-____________________________zrjhag.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745249830-371889466-____________________________zrjhag.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58675d49b0c73f6923c4",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745254/mtc-padikuppam/song-lyrics/file-1789745254416-316054689-_____________________________________________________________________pbzhsi.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745254416-316054689-_____________________________________________________________________pbzhsi.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745254416-316054689-_____________________________________________________________________pbzhsi.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58695d49b0c73f6923c5",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745256/mtc-padikuppam/song-lyrics/file-1789745256481-580560466-_______________________________________________________________________________________v1zlyc.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745256481-580560466-_______________________________________________________________________________________v1zlyc.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745256481-580560466-_______________________________________________________________________________________v1zlyc.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad586b5d49b0c73f6923c6",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745258/mtc-padikuppam/song-lyrics/file-1789745258582-838539856-___________________________________________________________________________rstxpf.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745258582-838539856-___________________________________________________________________________rstxpf.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745258582-838539856-___________________________________________________________________________rstxpf.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad586d5d49b0c73f6923c7",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745260/mtc-padikuppam/song-lyrics/file-1789745260503-760655577-____________________________________________________________________________________________________ga3awu.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745260503-760655577-____________________________________________________________________________________________________ga3awu.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745260503-760655577-____________________________________________________________________________________________________ga3awu.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad586f5d49b0c73f6923c8",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745262/mtc-padikuppam/song-lyrics/file-1789745262416-826531480-_____________________________________________________f7ak0o.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745262416-826531480-_____________________________________________________f7ak0o.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745262416-826531480-_____________________________________________________f7ak0o.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58705d49b0c73f6923c9",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745264/mtc-padikuppam/song-lyrics/file-1789745264345-462067980-_____________________________________________________cquj8h.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745264345-462067980-_____________________________________________________cquj8h.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745264345-462067980-_____________________________________________________cquj8h.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58735d49b0c73f6923ca",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745266/mtc-padikuppam/song-lyrics/file-1789745266231-525926146-_______________________________________________________________________________________________________________mjuzwh.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745266231-525926146-_______________________________________________________________________________________________________________mjuzwh.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745266231-525926146-_______________________________________________________________________________________________________________mjuzwh.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58755d49b0c73f6923cb",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745268/mtc-padikuppam/song-lyrics/file-1789745268337-300727762-_____________________________________________________________________tf4xzv.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745268337-300727762-_____________________________________________________________________tf4xzv.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745268337-300727762-_____________________________________________________________________tf4xzv.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58775d49b0c73f6923cc",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745270/mtc-padikuppam/song-lyrics/file-1789745270423-857332240-________________________________________________________________________hbemk9.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745270423-857332240-________________________________________________________________________hbemk9.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745270423-857332240-________________________________________________________________________hbemk9.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad587b5d49b0c73f6923ce",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745274/mtc-padikuppam/song-lyrics/file-1789745274260-242995406-________________________________________________svzojn.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745274260-242995406-________________________________________________svzojn.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745274260-242995406-________________________________________________svzojn.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad587d5d49b0c73f6923cf",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745276/mtc-padikuppam/song-lyrics/file-1789745276335-976780439-___________________________________________________________________________________________________________fclzi0.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745276335-976780439-___________________________________________________________________________________________________________fclzi0.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745276335-976780439-___________________________________________________________________________________________________________fclzi0.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad587f5d49b0c73f6923d0",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745278/mtc-padikuppam/song-lyrics/file-1789745278299-788296845-__________________________________________________________________________________________________________________x7t7ns.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745278299-788296845-__________________________________________________________________________________________________________________x7t7ns.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745278299-788296845-__________________________________________________________________________________________________________________x7t7ns.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58815d49b0c73f6923d1",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745280/mtc-padikuppam/song-lyrics/file-1789745280536-183756571-____________________________________________________________________..._wvg7uv.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745280536-183756571-____________________________________________________________________..._wvg7uv.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745280536-183756571-____________________________________________________________________..._wvg7uv.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58835d49b0c73f6923d2",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745282/mtc-padikuppam/song-lyrics/file-1789745282477-934445752-_________________________________________zbyl3k.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745282477-934445752-_________________________________________zbyl3k.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745282477-934445752-_________________________________________zbyl3k.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58855d49b0c73f6923d3",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745284/mtc-padikuppam/song-lyrics/file-1789745284497-97727930-____________________________________________________________bevpz9.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745284497-97727930-____________________________________________________________bevpz9.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745284497-97727930-____________________________________________________________bevpz9.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58875d49b0c73f6923d4",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745286/mtc-padikuppam/song-lyrics/file-1789745286657-712208763-______________________________________________________________npgjty.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745286657-712208763-______________________________________________________________npgjty.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745286657-712208763-______________________________________________________________npgjty.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58895d49b0c73f6923d5",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745288/mtc-padikuppam/song-lyrics/file-1789745288796-864955286-________________________________________________________________________________________mypgyl.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745288796-864955286-________________________________________________________________________________________mypgyl.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745288796-864955286-________________________________________________________________________________________mypgyl.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad588b5d49b0c73f6923d6",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745291/mtc-padikuppam/song-lyrics/file-1789745290947-53508210-______________________________________klp3cz.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745290947-53508210-______________________________________klp3cz.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745290947-53508210-______________________________________klp3cz.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad588e5d49b0c73f6923d7",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745293/mtc-padikuppam/song-lyrics/file-1789745293194-283862615-____________________________________________ocypf5.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745293194-283862615-____________________________________________ocypf5.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745293194-283862615-____________________________________________ocypf5.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58905d49b0c73f6923d8",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745295/mtc-padikuppam/song-lyrics/file-1789745295696-971657663-_________________________________________________________________________________qcv4es.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745295696-971657663-_________________________________________________________________________________qcv4es.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745295696-971657663-_________________________________________________________________________________qcv4es.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58925d49b0c73f6923d9",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745297/mtc-padikuppam/song-lyrics/file-1789745297508-345546326-_________________________________________________________________________________koq8ci.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745297508-345546326-_________________________________________________________________________________koq8ci.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745297508-345546326-_________________________________________________________________________________koq8ci.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58945d49b0c73f6923da",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745299/mtc-padikuppam/song-lyrics/file-1789745299563-182334417-________________________________________________________________________skis9c.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745299563-182334417-________________________________________________________________________skis9c.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745299563-182334417-________________________________________________________________________skis9c.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58965d49b0c73f6923db",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745301/mtc-padikuppam/song-lyrics/file-1789745301371-568251155-_________________________________________________________________________fjpn3w.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745301371-568251155-_________________________________________________________________________fjpn3w.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745301371-568251155-_________________________________________________________________________fjpn3w.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad58985d49b0c73f6923dc",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745303/mtc-padikuppam/song-lyrics/file-1789745303362-953965546-_________________________________________________________________________________________________xhqhog.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745303362-953965546-_________________________________________________________________________________________________xhqhog.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745303362-953965546-_________________________________________________________________________________________________xhqhog.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad589a5d49b0c73f6923dd",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789745305/mtc-padikuppam/song-lyrics/file-1789745305619-218551942-________________________________________________________________________________________a5lfry.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789745305619-218551942-________________________________________________________________________________________a5lfry.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789745305619-218551942-________________________________________________________________________________________a5lfry.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad66d13698da0c9c2aa336",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789748944/mtc-padikuppam/song-lyrics/file-1789748941419-921715705-______________________________________pdakle.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789748941419-921715705-______________________________________pdakle.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789748941419-921715705-______________________________________pdakle.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad67563698da0c9c2aa337",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789749077/mtc-padikuppam/song-lyrics/file-1789749076780-721050290-_____________________________________________lzlitk.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789749076780-721050290-_____________________________________________lzlitk.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789749076780-721050290-_____________________________________________lzlitk.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad68183698da0c9c2aa338",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789749271/mtc-padikuppam/song-lyrics/file-1789749271129-680210772-___________________________________mfjxhf.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789749271129-680210772-___________________________________mfjxhf.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789749271129-680210772-___________________________________mfjxhf.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad687b3698da0c9c2aa339",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789749370/mtc-padikuppam/song-lyrics/file-1789749369182-667756356-uyar-malaiyo-sama-veliyo_ebf8gj.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789749369182-667756356-uyar-malaiyo-sama-veliyo_ebf8gj.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789749369182-667756356-uyar-malaiyo-sama-veliyo_ebf8gj.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad69e73698da0c9c2aa33a",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789749734/mtc-padikuppam/song-lyrics/file-1789749726244-192927761-______________________________________zhyler.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789749726244-192927761-______________________________________zhyler.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789749726244-192927761-______________________________________zhyler.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad6e295a52006281c0d1ec",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789750825/mtc-padikuppam/song-lyrics/file-1789750821142-754542184-__________________________________________________a54pbe.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789750821142-754542184-__________________________________________________a54pbe.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789750821142-754542184-__________________________________________________a54pbe.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad73b9f094c12b82e3b4fd",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789752249/mtc-padikuppam/song-lyrics/file-1789752246204-603802908-________________________________________________-__________________________ncgwwo.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789752246204-603802908-________________________________________________-__________________________ncgwwo.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789752246204-603802908-________________________________________________-__________________________ncgwwo.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad7454f094c12b82e3b4fe",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789752403/mtc-padikuppam/song-lyrics/file-1789752399240-63474244-____________________________________________________________jlvdsk.pptx",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789752399240-63474244-____________________________________________________________jlvdsk.pptx",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789752399240-63474244-____________________________________________________________jlvdsk.pptx",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad76cb7168f05c68e8b09f",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789753034/mtc-padikuppam/song-lyrics/file-1789753030749-323940261-________________________________________________________________________ohfwb9.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789753030749-323940261-________________________________________________________________________ohfwb9.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789753030749-323940261-________________________________________________________________________ohfwb9.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad78126b1cef03234fba4f",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789753362/mtc-padikuppam/song-lyrics/file-1789753361547-853481395-_______________________________________________________________wjqhol.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789753361547-853481395-_______________________________________________________________wjqhol.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789753361547-853481395-_______________________________________________________________wjqhol.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad78706b1cef03234fba50",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789753456/mtc-padikuppam/song-lyrics/file-1789753454122-348221830-___________________________________________________gc9nvj.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789753454122-348221830-___________________________________________________gc9nvj.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789753454122-348221830-___________________________________________________gc9nvj.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad78d66b1cef03234fba51",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789753558/mtc-padikuppam/song-lyrics/file-1789753556069-966250831-___________________________________________________________________________________________________________________________ydjg0f.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789753556069-966250831-___________________________________________________________________________________________________________________________ydjg0f.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789753556069-966250831-___________________________________________________________________________________________________________________________ydjg0f.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad79346b1cef03234fba52",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789753652/mtc-padikuppam/song-lyrics/file-1789753651653-734920510-__________________________________________________pmisrx.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789753651653-734920510-__________________________________________________pmisrx.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789753651653-734920510-__________________________________________________pmisrx.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad79646b1cef03234fba53",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789753700/mtc-padikuppam/song-lyrics/file-1789753696863-969595635-______________________________________________________________________________rcgrk5.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789753696863-969595635-______________________________________________________________________________rcgrk5.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789753696863-969595635-______________________________________________________________________________rcgrk5.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad79d16b1cef03234fba54",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789753808/mtc-padikuppam/song-lyrics/file-1789753804353-69384615-________________________________________________ng2ds3.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789753804353-69384615-________________________________________________ng2ds3.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789753804353-69384615-________________________________________________ng2ds3.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad79fb6b1cef03234fba55",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789753850/mtc-padikuppam/song-lyrics/file-1789753849939-884025818-_____________________________________________z18xlw.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789753849939-884025818-_____________________________________________z18xlw.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789753849939-884025818-_____________________________________________z18xlw.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aad7ba86b1cef03234fba56",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789754279/mtc-padikuppam/song-lyrics/file-1789754277231-166866284-_______________________________mafwmz.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789754277231-166866284-_______________________________mafwmz.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789754277231-166866284-_______________________________mafwmz.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aaf6a76b1fb93ed984b86aa",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789880949/mtc-padikuppam/song-lyrics/file-1789880949321-146073698-___________________________________________________________________________pzhqhl.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789880949321-146073698-___________________________________________________________________________pzhqhl.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789880949321-146073698-___________________________________________________________________________pzhqhl.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aaf6aaec0206562c5a159d1",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789881006/mtc-padikuppam/song-lyrics/file-1789881005763-537315518-__________________________________________________________________ijsrzu.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789881005763-537315518-__________________________________________________________________ijsrzu.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789881005763-537315518-__________________________________________________________________ijsrzu.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aaf6adbc0206562c5a159d2",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789881051/mtc-padikuppam/song-lyrics/file-1789881050833-449968044-______________________________________________________________________yp4y2h.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789881050833-449968044-______________________________________________________________________yp4y2h.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789881050833-449968044-______________________________________________________________________yp4y2h.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aaf6b6fc0206562c5a159d3",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789881198/mtc-padikuppam/song-lyrics/file-1789881198038-311695660-____________________________________________________________________hwzjd1.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789881198038-311695660-____________________________________________________________________hwzjd1.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789881198038-311695660-____________________________________________________________________hwzjd1.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aaf6bacc0206562c5a159d4",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789881260/mtc-padikuppam/song-lyrics/file-1789881259547-683264204-__________________________________________________________________dbttdc.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789881259547-683264204-__________________________________________________________________dbttdc.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789881259547-683264204-__________________________________________________________________dbttdc.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aaf6bddc0206562c5a159d5",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789881309/mtc-padikuppam/song-lyrics/file-1789881308939-88308927-____________________________________________________________ddztir.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789881308939-88308927-____________________________________________________________ddztir.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789881308939-88308927-____________________________________________________________ddztir.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aaf6c23c0206562c5a159d6",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789881378/mtc-padikuppam/song-lyrics/file-1789881378136-512365250-______________________________________________________ququdy.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789881378136-512365250-______________________________________________________ququdy.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789881378136-512365250-______________________________________________________ququdy.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aaf6c83c0206562c5a159d7",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789881474/mtc-padikuppam/song-lyrics/file-1789881474294-584662460-_______________________________________________________________fk2kpe.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789881474294-584662460-_______________________________________________________________fk2kpe.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789881474294-584662460-_______________________________________________________________fk2kpe.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aaf6cc5c0206562c5a159d8",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789881541/mtc-padikuppam/song-lyrics/file-1789881540772-194846346-_____________dkzqhl.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789881540772-194846346-_____________dkzqhl.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789881540772-194846346-_____________dkzqhl.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aaf70a9447735fb4d1c4488",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789882537/mtc-padikuppam/song-lyrics/file-1789882536889-460822906-______________________________________________________________________________________________jirjtr.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789882536889-460822906-______________________________________________________________________________________________jirjtr.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789882536889-460822906-______________________________________________________________________________________________jirjtr.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aaf70cf447735fb4d1c4489",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789882574/mtc-padikuppam/song-lyrics/file-1789882574413-200147340-_______________________________________________________________h94x3o.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789882574413-200147340-_______________________________________________________________h94x3o.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789882574413-200147340-_______________________________________________________________h94x3o.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "songlyrics",
+      "documentId": "6aaf70f9447735fb4d1c448a",
+      "fieldName": "originalFileUrl",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/raw/upload/v1789882616/mtc-padikuppam/song-lyrics/file-1789882616328-985917417-______________________________________________________________________________uqtmip.txt",
+      "targetKey": "mtc-padikuppam/song-lyrics/file-1789882616328-985917417-______________________________________________________________________________uqtmip.txt",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/song-lyrics/file-1789882616328-985917417-______________________________________________________________________________uqtmip.txt",
+      "status": "SKIPPED_DRY_RUN"
+    },
+    {
+      "collection": "static_assets",
+      "documentId": "history_church_image",
+      "fieldName": "History.jsx",
+      "sourceUrl": "https://res.cloudinary.com/dhqc0n23k/image/upload/v1781002196/church_wfthtv.png",
+      "targetKey": "mtc-padikuppam/website/images/church_wfthtv.png",
+      "newUrl": "https://..r2.cloudflarestorage.com/mtc-padikuppam/website/images/church_wfthtv.png",
+      "status": "SKIPPED_DRY_RUN"
+    }
+  ],
+  "completedAt": "2026-12-01T13:41:13.698Z"
+}

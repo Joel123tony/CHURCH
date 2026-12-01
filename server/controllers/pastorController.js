@@ -2,14 +2,102 @@ import Pastor from "../models/Pastor.js";
 import ExcelJS from "exceljs";
 import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
 import { deleteFromCloudinary } from "../utils/deleteFromCloudinary.js";
+import { deleteDualFromR2, extractR2KeyFromUrl, isR2Configured } from "../services/r2Service.js";
 import { getCached, setCached, clearCache } from "../utils/cache.js";
 import fs from "fs";
 
 const CACHE_KEY = "pastors_public";
 
+export const clearPastorCaches = () => {
+  clearCache(CACHE_KEY);
+  clearCache("pastors_current");
+  clearCache("home_page_aggregate");
+};
+
 const EMPTY_IMAGE = {
   url: "",
   public_id: "",
+  originalUrl: "",
+  originalKey: "",
+  optimizedUrl: "",
+  optimizedKey: "",
+};
+
+const isR2HostedUrl = (url) => {
+  if (!url || typeof url !== "string") return false;
+  const publicBase = (process.env.R2_PUBLIC_URL || "").replace(/\/+$/, "");
+  return Boolean(
+    (publicBase && url.startsWith(publicBase)) ||
+    url.includes(".r2.dev/") ||
+    url.includes("r2.cloudflarestorage.com/")
+  );
+};
+
+const isR2KeyLike = (key, url = "") => {
+  if (!key || typeof key !== "string") return false;
+  if (isR2HostedUrl(url) || isR2HostedUrl(key)) return true;
+  return (
+    key.startsWith("original/") ||
+    key.startsWith("optimized/") ||
+    key.startsWith("mtc-padikuppam/")
+  );
+};
+
+const collectPastorImageKeys = (imageObj, legacyPhoto = "") => {
+  const r2Keys = new Set();
+  const cloudinaryIds = new Set();
+
+  if (imageObj && typeof imageObj === "object") {
+    if (imageObj.originalKey) r2Keys.add(extractR2KeyFromUrl(imageObj.originalKey));
+    if (imageObj.optimizedKey) r2Keys.add(extractR2KeyFromUrl(imageObj.optimizedKey));
+    if (imageObj.originalUrl && isR2HostedUrl(imageObj.originalUrl)) {
+      r2Keys.add(extractR2KeyFromUrl(imageObj.originalUrl));
+    }
+    if (imageObj.optimizedUrl && isR2HostedUrl(imageObj.optimizedUrl)) {
+      r2Keys.add(extractR2KeyFromUrl(imageObj.optimizedUrl));
+    }
+    if (imageObj.url && isR2HostedUrl(imageObj.url)) {
+      r2Keys.add(extractR2KeyFromUrl(imageObj.url));
+    }
+    if (imageObj.public_id) {
+      const refUrl = imageObj.url || imageObj.optimizedUrl || imageObj.originalUrl || "";
+      if (isR2KeyLike(imageObj.public_id, refUrl)) {
+        r2Keys.add(extractR2KeyFromUrl(imageObj.public_id));
+      } else if (refUrl.includes("res.cloudinary.com") || !refUrl) {
+        cloudinaryIds.add(imageObj.public_id);
+      }
+    }
+  }
+
+  if (legacyPhoto && isR2HostedUrl(legacyPhoto)) {
+    r2Keys.add(extractR2KeyFromUrl(legacyPhoto));
+  }
+
+  return {
+    r2Keys: [...r2Keys].filter(Boolean),
+    cloudinaryIds: [...cloudinaryIds].filter(Boolean),
+  };
+};
+
+export const cleanupPastorImageStorage = async (oldImageObj, newImageObj = null, legacyPhoto = "") => {
+  const oldTargets = collectPastorImageKeys(oldImageObj, legacyPhoto);
+  const newTargets = newImageObj ? collectPastorImageKeys(newImageObj) : { r2Keys: [], cloudinaryIds: [] };
+
+  const newR2Set = new Set(newTargets.r2Keys);
+  const newCloudSet = new Set(newTargets.cloudinaryIds);
+
+  const r2ToDelete = oldTargets.r2Keys.filter((k) => !newR2Set.has(k));
+  const cloudToDelete = oldTargets.cloudinaryIds.filter((id) => !newCloudSet.has(id));
+
+  if (r2ToDelete.length && isR2Configured()) {
+    await deleteDualFromR2(r2ToDelete);
+  }
+
+  for (const cid of cloudToDelete) {
+    await deleteFromCloudinary(cid).catch((err) =>
+      console.warn("Legacy Cloudinary delete warning:", err.message)
+    );
+  }
 };
 
 const toPlainObject = (value) => {
@@ -84,6 +172,10 @@ const normalizeImage = (value) => {
   return {
     url,
     public_id,
+    originalUrl: toText(obj.originalUrl, ""),
+    originalKey: toText(obj.originalKey, ""),
+    optimizedUrl: toText(obj.optimizedUrl, ""),
+    optimizedKey: toText(obj.optimizedKey, ""),
   };
 };
 
@@ -200,37 +292,56 @@ const safeErrorResponse = (res, err, fallbackMessage) => {
 
 const buildImageFromRequest = async ({ req, existingPastor, body }) => {
   if (req?.file?.path) {
-    if (existingPastor?.image?.public_id) {
-      await deleteFromCloudinary(existingPastor.image.public_id);
-    }
-
     const upload = await uploadToCloudinary(req.file.path, {
-        folder: "mtc-padikuppam/pastors/profile-images",
-        resource_type: "image"
+      folder: "pastors",
+      originalName: req.file.originalname,
+      contentType: req.file.mimetype,
+      resource_type: "image",
     });
 
+    const optUrl = upload?.optimizedUrl || upload?.url || upload?.optimized_url || "";
+    const optKey = upload?.optimizedKey || upload?.public_id || "";
+
     return {
-      url: upload?.url || upload?.optimized_url || "",
-      public_id: upload?.public_id || "",
+      image: {
+        url: optUrl,
+        public_id: optKey,
+        originalUrl: upload?.originalUrl || optUrl,
+        originalKey: upload?.originalKey || "",
+        optimizedUrl: optUrl,
+        optimizedKey: optKey,
+      },
+      uploadedNew: true,
     };
   }
 
   // Explicit deletion of image
   if (body?.image === null) {
-    if (existingPastor?.image?.public_id) {
-      await deleteFromCloudinary(existingPastor.image.public_id);
-    }
-    return EMPTY_IMAGE;
+    return { image: EMPTY_IMAGE, uploadedNew: false };
   }
 
   if (body?.image && typeof body.image === "object") {
+    const newUrl = toText(body.image.url || body.image.secure_url, "");
+    const newPublicId = toText(body.image.public_id, "");
+    const existingObj = existingPastor?.image || {};
+    const sameImage =
+      (!newPublicId || newPublicId === existingObj.public_id) &&
+      (!newUrl || newUrl === existingObj.url);
+
     return {
-      url: toText(body.image.url || body.image.secure_url, ""),
-      public_id: toText(body.image.public_id, ""),
+      image: {
+        url: newUrl,
+        public_id: newPublicId || (sameImage ? toText(existingObj.public_id, "") : ""),
+        originalUrl: toText(body.image.originalUrl, sameImage ? toText(existingObj.originalUrl, "") : ""),
+        originalKey: toText(body.image.originalKey, sameImage ? toText(existingObj.originalKey, "") : ""),
+        optimizedUrl: toText(body.image.optimizedUrl, newUrl),
+        optimizedKey: toText(body.image.optimizedKey, newPublicId || (sameImage ? toText(existingObj.optimizedKey, "") : "")),
+      },
+      uploadedNew: false,
     };
   }
 
-  return existingPastor?.image || EMPTY_IMAGE;
+  return { image: existingPastor?.image || EMPTY_IMAGE, uploadedNew: false };
 };
 
 const logPastorRequest = (label, req, normalizedBody) => {
@@ -249,6 +360,9 @@ const logPastorRequest = (label, req, normalizedBody) => {
   CREATE PASTOR
 ========================= */
 export const createPastor = async (req, res) => {
+  let uploadedImage = null;
+  let uploadedNew = false;
+
   try {
     const body = normalizeBody(req);
 
@@ -269,11 +383,14 @@ export const createPastor = async (req, res) => {
       });
     }
 
-    const image = await buildImageFromRequest({
+    const built = await buildImageFromRequest({
       req,
       existingPastor: null,
       body,
     });
+    const image = built.image;
+    uploadedImage = built.image;
+    uploadedNew = built.uploadedNew;
 
     const pastorPayload = {
       name: body.name,
@@ -282,6 +399,10 @@ export const createPastor = async (req, res) => {
       image: {
         url: image?.url || "",
         public_id: image?.public_id || "",
+        originalUrl: image?.originalUrl || "",
+        originalKey: image?.originalKey || "",
+        optimizedUrl: image?.optimizedUrl || "",
+        optimizedKey: image?.optimizedKey || "",
       },
       serviceHistory: body.serviceHistory,
       joinedYear: body.joinedYear,
@@ -298,7 +419,7 @@ export const createPastor = async (req, res) => {
 
     const pastor = await Pastor.create(pastorPayload);
     
-    clearCache(CACHE_KEY);
+    clearPastorCaches();
 
     return res.status(201).json({
       success: true,
@@ -306,6 +427,12 @@ export const createPastor = async (req, res) => {
       pastor,
     });
   } catch (err) {
+    // Rollback newly uploaded R2 image if DB save fails
+    if (uploadedNew && uploadedImage) {
+      await cleanupPastorImageStorage(uploadedImage).catch((e) =>
+        console.warn("Rollback cleanup warning:", e.message)
+      );
+    }
     console.error("[PASTOR] CREATE ERROR:", err);
     return safeErrorResponse(res, err, "Failed to create pastor");
   } finally {
@@ -320,6 +447,7 @@ export const createPastor = async (req, res) => {
 ========================= */
 export const getAllPastors = async (req, res) => {
   try {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
     const pastors = await Pastor.find()
       .select('name role bio image joinedYear leftYear serviceHistory education church email number active isCurrent createdAt')
       .sort({ createdAt: -1 })
@@ -344,6 +472,7 @@ export const getAllPastors = async (req, res) => {
 ========================= */
 export const getPublicPastors = async (req, res) => {
   try {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
     const cachedData = getCached(CACHE_KEY);
     if (cachedData) {
       return res.json({ success: true, pastors: cachedData });
@@ -403,6 +532,9 @@ export const searchPastors = async (req, res) => {
   UPDATE PASTOR
 ========================= */
 export const updatePastor = async (req, res) => {
+  let uploadedImage = null;
+  let uploadedNew = false;
+
   try {
     const body = normalizeBody(req);
     const pastor = await Pastor.findById(req.params.id);
@@ -414,6 +546,9 @@ export const updatePastor = async (req, res) => {
       });
     }
 
+    const previousImage = pastor.image?.toObject ? pastor.image.toObject() : pastor.image;
+    const previousPhoto = pastor.photo || "";
+
     logPastorRequest("UPDATE REQUEST", req, {
       ...body,
       image: body.image
@@ -424,11 +559,21 @@ export const updatePastor = async (req, res) => {
         : null,
     });
 
-    const image = await buildImageFromRequest({
+    const built = await buildImageFromRequest({
       req,
       existingPastor: pastor,
       body,
     });
+    const image = built.image;
+    uploadedImage = built.image;
+    uploadedNew = built.uploadedNew;
+
+    const imageChanged =
+      uploadedNew ||
+      body.image === null ||
+      (image?.url || "") !== (previousImage?.url || "") ||
+      (image?.public_id || "") !== (previousImage?.public_id || "") ||
+      Boolean(previousPhoto && !(image?.url));
 
     const updatePayload = {
       ...(body.name ? { name: body.name } : {}),
@@ -443,9 +588,14 @@ export const updatePastor = async (req, res) => {
       ...(body.number !== undefined ? { number: body.number } : {}),
       ...(body.active !== undefined ? { active: body.active } : {}),
       ...(body.isCurrent !== undefined ? { isCurrent: body.isCurrent } : {}),
+      ...(imageChanged && previousPhoto ? { photo: "" } : {}),
       image: {
         url: image?.url || "",
         public_id: image?.public_id || "",
+        originalUrl: image?.originalUrl || "",
+        originalKey: image?.originalKey || "",
+        optimizedUrl: image?.optimizedUrl || "",
+        optimizedKey: image?.optimizedKey || "",
       },
     };
 
@@ -456,7 +606,12 @@ export const updatePastor = async (req, res) => {
       runValidators: true,
     });
 
-    clearCache(CACHE_KEY);
+    // Only delete old R2 objects AFTER the new upload and DB update have succeeded
+    if (imageChanged && (previousImage || previousPhoto)) {
+      await cleanupPastorImageStorage(previousImage, updated.image, previousPhoto);
+    }
+
+    clearPastorCaches();
 
     return res.status(200).json({
       success: true,
@@ -464,6 +619,12 @@ export const updatePastor = async (req, res) => {
       pastor: updated,
     });
   } catch (err) {
+    // If a new file was uploaded during this failed request, remove the orphaned new upload and keep old intact
+    if (uploadedNew && uploadedImage) {
+      await cleanupPastorImageStorage(uploadedImage).catch((e) =>
+        console.warn("Update rollback cleanup warning:", e.message)
+      );
+    }
     console.error("[PASTOR] UPDATE ERROR:", err);
     return safeErrorResponse(res, err, "Failed to update pastor");
   } finally {
@@ -487,13 +648,17 @@ export const deletePastor = async (req, res) => {
       });
     }
 
-    if (pastor.image?.public_id) {
-      await deleteFromCloudinary(pastor.image.public_id);
-    }
+    const imageToDelete = pastor.image?.toObject ? pastor.image.toObject() : pastor.image;
+    const legacyPhoto = pastor.photo || "";
 
     await Pastor.deleteOne({ _id: req.params.id });
 
-    clearCache(CACHE_KEY);
+    // Clean up both original & optimized R2 objects (or legacy Cloudinary) after DB removal succeeds
+    if (imageToDelete || legacyPhoto) {
+      await cleanupPastorImageStorage(imageToDelete, null, legacyPhoto);
+    }
+
+    clearPastorCaches();
 
     return res.json({
       success: true,

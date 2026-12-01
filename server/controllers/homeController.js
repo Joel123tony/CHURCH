@@ -180,6 +180,7 @@ const refreshHomePageData = async () => {
 
 export const getHomePageData = async (req, res) => {
   try {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
     const cachedHomePage = getCached("home_page_aggregate", true);
     if (cachedHomePage) {
       if (isCacheStale("home_page_aggregate")) {

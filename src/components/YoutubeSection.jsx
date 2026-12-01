@@ -37,35 +37,23 @@ const YoutubeSection = memo(function YoutubeSection({ initialVideos, waitForData
         title: video.title || video.snippet?.title || "No Title",
       }));
 
-      setVideos(prev =>
-        newVideos.map(video => {
-          const prevVideo = prev.find(v => (v.id && v.id === video.id) || (v.videoId && v.videoId === video.videoId));
-          return {
-            ...prevVideo,
-            ...video,
-            title: video.title || video.snippet?.title || prevVideo?.title || "No Title"
-          };
-        })
-      );
+      if (newVideos.length > 0) {
+        setVideos(newVideos);
+      }
     } catch (err) {
       console.error("YouTube Error:", err);
-      setVideos([]);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (Array.isArray(initialVideos)) {
-      if (initialVideos.length > 0) {
-        setVideos(initialVideos.slice(0, 4).map((video) => ({
-          ...video,
-          videoId: video.videoId || video.id || video?.id?.videoId || "",
-          title: video.title || video.snippet?.title || "No Title",
-        })));
-      } else {
-        setVideos([]);
-      }
+    if (Array.isArray(initialVideos) && initialVideos.length > 0) {
+      setVideos(initialVideos.slice(0, 4).map((video) => ({
+        ...video,
+        videoId: video.videoId || video.id || video?.id?.videoId || "",
+        title: video.title || video.snippet?.title || "No Title",
+      })));
       setLoading(false);
       return;
     }
@@ -106,7 +94,7 @@ const YoutubeSection = memo(function YoutubeSection({ initialVideos, waitForData
                     href={
                       video.videoId
                         ? `https://www.youtube.com/watch?v=${video.videoId}`
-                        : "https://www.youtube.com/@MethodistChurchPadikuppam"
+                        : "https://www.youtube.com/@mtcpadikuppam"
                     }
                     target="_blank"
                     rel="noopener noreferrer"
@@ -184,7 +172,7 @@ const YoutubeSection = memo(function YoutubeSection({ initialVideos, waitForData
                     href={
                       video.videoId
                         ? `https://www.youtube.com/watch?v=${video.videoId}`
-                        : "https://www.youtube.com/@MethodistChurchPadikuppam"
+                        : "https://www.youtube.com/@mtcpadikuppam"
                     }
                     target="_blank"
                     rel="noopener noreferrer"

@@ -256,22 +256,43 @@ export default function Pastors() {
     if (!file) return null;
     
     if (typeof file === "string") {
-      // Preserve public_id if the image hasn't changed
+      // Preserve public_id and R2 keys if uploaded in this session or unchanged
+      if (uploadStats && uploadStats.url === file) {
+        return {
+          url: uploadStats.url,
+          public_id: uploadStats.public_id || "",
+          originalUrl: uploadStats.originalUrl || "",
+          originalKey: uploadStats.originalKey || "",
+          optimizedUrl: uploadStats.optimizedUrl || uploadStats.url || "",
+          optimizedKey: uploadStats.optimizedKey || uploadStats.public_id || "",
+        };
+      }
       if (existingImage && existingImage.url === file) {
-        return { url: existingImage.url, public_id: existingImage.public_id };
+        return {
+          url: existingImage.url,
+          public_id: existingImage.public_id || "",
+          originalUrl: existingImage.originalUrl || "",
+          originalKey: existingImage.originalKey || "",
+          optimizedUrl: existingImage.optimizedUrl || existingImage.url || "",
+          optimizedKey: existingImage.optimizedKey || existingImage.public_id || "",
+        };
       }
       return { url: file, public_id: "" };
     }
 
     const data = new FormData();
     data.append("file", file);
-    data.append("folder", "mtc-padikuppam/pastors/profile-images");
+    data.append("folder", "pastors");
 
     const res = await API.post("/upload/image", data);
 
     return {
       url: res.data?.url || "",
       public_id: res.data?.public_id || "",
+      originalUrl: res.data?.originalUrl || "",
+      originalKey: res.data?.originalKey || "",
+      optimizedUrl: res.data?.optimizedUrl || res.data?.url || "",
+      optimizedKey: res.data?.optimizedKey || res.data?.public_id || "",
     };
   };
 
@@ -329,7 +350,14 @@ export default function Pastors() {
         church: form.church,
         email: form.email,
         number: form.phone,
-        image: image?.url ? { url: image.url, public_id: image.public_id || "" } : null
+        image: image?.url ? {
+          url: image.url,
+          public_id: image.public_id || "",
+          ...(image.originalUrl ? { originalUrl: image.originalUrl } : {}),
+          ...(image.originalKey ? { originalKey: image.originalKey } : {}),
+          ...(image.optimizedUrl ? { optimizedUrl: image.optimizedUrl } : {}),
+          ...(image.optimizedKey ? { optimizedKey: image.optimizedKey } : {}),
+        } : null
       };
 
       if (editId) {
@@ -1074,6 +1102,7 @@ export default function Pastors() {
                       setLoading(true);
                       const croppedFile = await getCroppedImgFile(preview, croppedAreaPixels, "cropped-pastor.jpg");
                       setFile(croppedFile);
+                      setUploadStats(null);
                       setPreview(URL.createObjectURL(croppedFile));
                       setUploadMeta(prev => ({ ...prev, name: "cropped-pastor.jpg", originalSize: croppedFile.size }));
                       setIsCropping(false);

@@ -373,10 +373,23 @@ export const updateSong = async (req, res) => {
 
     // Replace file if provided
     if (req.file) {
-      // 1. Delete old file from Cloudinary
-      if (song.originalFileUrl && song.originalFileUrl.includes('cloudinary')) {
-          const publicId = song.originalFileUrl.split('/').slice(-2).join('/').split('.')[0];
-          await deleteFromCloudinary(publicId, "raw").catch(e => console.error("Cloudinary delete failed", e));
+      // 1. Delete old file from storage (R2 or Cloudinary)
+      if (song.originalFileUrl) {
+        const isR2Url =
+          song.originalFileUrl.includes("r2.dev") ||
+          song.originalFileUrl.includes("r2.cloudflarestorage.com") ||
+          (process.env.R2_PUBLIC_URL && song.originalFileUrl.startsWith(process.env.R2_PUBLIC_URL));
+
+        if (isR2Url) {
+          await deleteFromCloudinary(song.originalFileUrl, "raw").catch((e) =>
+            console.error("R2 delete failed", e)
+          );
+        } else if (song.originalFileUrl.includes("cloudinary")) {
+          const publicId = song.originalFileUrl.split("/").slice(-2).join("/").split(".")[0];
+          await deleteFromCloudinary(publicId, "raw").catch((e) =>
+            console.error("Cloudinary delete failed", e)
+          );
+        }
       }
 
       // 2. Upload new file
@@ -418,9 +431,22 @@ export const deleteSong = async (req, res) => {
     const song = await SongLyric.findById(req.params.id);
     if (!song) return res.status(404).json({ success: false, message: "Song not found" });
 
-    if (song.originalFileUrl && song.originalFileUrl.includes('cloudinary')) {
-        const publicId = song.originalFileUrl.split('/').slice(-2).join('/').split('.')[0];
-        await deleteFromCloudinary(publicId, "raw").catch(e => console.error("Cloudinary delete failed", e));
+    if (song.originalFileUrl) {
+      const isR2Url =
+        song.originalFileUrl.includes("r2.dev") ||
+        song.originalFileUrl.includes("r2.cloudflarestorage.com") ||
+        (process.env.R2_PUBLIC_URL && song.originalFileUrl.startsWith(process.env.R2_PUBLIC_URL));
+
+      if (isR2Url) {
+        await deleteFromCloudinary(song.originalFileUrl, "raw").catch((e) =>
+          console.error("R2 delete failed", e)
+        );
+      } else if (song.originalFileUrl.includes("cloudinary")) {
+        const publicId = song.originalFileUrl.split("/").slice(-2).join("/").split(".")[0];
+        await deleteFromCloudinary(publicId, "raw").catch((e) =>
+          console.error("Cloudinary delete failed", e)
+        );
+      }
     }
 
     await song.deleteOne();

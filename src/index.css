@@ -217,6 +217,21 @@ body {
   will-change: transform, opacity;
 }
 
+/* Prayer Requests Card Shimmer Loading Effect */
+@keyframes prayerShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-prayer-shimmer {
+  animation: prayerShimmer 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
 @keyframes mtcFloat {
 
   0%,

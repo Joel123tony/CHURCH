@@ -14,6 +14,7 @@ import {
   updatePastor,
   deletePastor,
   exportPastors,
+  clearPastorCaches,
 } from "../controllers/pastorController.js";
 
 const router = express.Router();
@@ -52,6 +53,7 @@ router.get("/", async (req, res) => {
 ========================= */
 router.get("/current", async (req, res) => {
   try {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
     const pastor = await Pastor.findOne({ isCurrent: true }).lean();
 
     return res.status(200).json({
@@ -173,6 +175,8 @@ router.put("/current/:id", async (req, res) => {
         message: "Pastor not found",
       });
     }
+
+    clearPastorCaches();
 
     return res.status(200).json({
       success: true,

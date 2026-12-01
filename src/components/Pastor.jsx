@@ -275,7 +275,7 @@ const Pastor = memo(function Pastor({ initialPastors, waitForData }) {
 
           <div className="grid gap-6 lg:grid-cols-4 lg:items-start">
             <div 
-              className="rounded-3xl p-6 sm:p-7 lg:p-8 shadow-xl transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl lg:col-span-3 flex flex-col justify-between h-auto lg:h-[440px] min-w-0"
+              className="rounded-3xl p-6 sm:p-7 lg:p-8 shadow-xl transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl lg:col-span-3 flex flex-col justify-center h-auto lg:h-[440px] min-w-0"
               style={{ background: "linear-gradient(180deg, #E7DAC3 0%, #DDD0B8 100%)" }}
             >
               {loading ? (
@@ -366,10 +366,11 @@ const Pastor = memo(function Pastor({ initialPastors, waitForData }) {
                     </div>
                   </div>
 
-                  <div className="flex justify-center">
+                  <div className="flex justify-center md:mt-6 lg:mt-8">
                     <div className="group rounded-3xl bg-[#f4efe7] p-2 shadow-2xl transition-all duration-500 hover:-translate-y-1 hover:shadow-3xl">
                       <div className="overflow-hidden rounded-[22px] bg-[#54091b]">
                         <img
+                          key={`${currentPastor?._id || "current"}-${currentPastor?.image?.url || "fallback"}`}
                           src={getImage(currentPastor)}
                           alt={currentPastor.name}
                           loading="lazy"

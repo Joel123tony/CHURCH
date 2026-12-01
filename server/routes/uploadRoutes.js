@@ -47,21 +47,27 @@ router.post("/image", handleUpload, async (req, res) => {
     }
 
     const isVideo = req.file.mimetype?.startsWith("video/");
-    const targetFolder = req.body.folder || "mtc-padikuppam/website/images";
+    const targetFolder = req.body.folder || "others";
 
-    console.log(`[UPLOAD] Starting Cloudinary upload for: ${req.file.originalname} (${req.file.size} bytes) -> ${targetFolder}`);
+    console.log(`[UPLOAD] Starting storage upload for: ${req.file.originalname} (${req.file.size} bytes) -> ${targetFolder}`);
 
     const result = await uploadToCloudinary(req.file.path, {
       folder: targetFolder,
+      originalName: req.file.originalname,
+      contentType: req.file.mimetype,
       resource_type: isVideo ? "video" : "image",
     });
 
-    console.log(`[UPLOAD] Cloudinary upload successful: ${result.url}`);
+    console.log(`[UPLOAD] Storage upload successful: ${result.url}`);
 
     return res.status(200).json({
       success: true,
-      url: result.url || result.optimized_url,
-      public_id: result.public_id,
+      url: result.optimizedUrl || result.url || result.optimized_url,
+      optimizedUrl: result.optimizedUrl || result.url || result.optimized_url,
+      optimizedKey: result.optimizedKey || result.public_id,
+      originalUrl: result.originalUrl || result.url,
+      originalKey: result.originalKey || null,
+      public_id: result.optimizedKey || result.public_id,
       resource_type: result.resource_type,
       originalSize: result.originalSize,
       compressedSize: result.compressedSize,

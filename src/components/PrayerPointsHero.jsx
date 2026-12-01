@@ -296,15 +296,47 @@ const PrayerPointsHero = memo(function PrayerPointsHero({ previewMode = false, p
       {/* Content Area - Scrollable Container (Compact Height) */}
       <div className="mt-2 flex-1 overflow-y-auto space-y-2 pr-1 max-h-[210px] sm:max-h-[230px] scrollbar-thin">
         {loading ? (
-          <div className="space-y-2 py-1">
+          <div className="space-y-2 py-0.5" role="status" aria-label="Loading prayer requests">
             {[1, 2].map((n) => (
               <div
                 key={n}
-                className="animate-pulse rounded-xl bg-white/60 p-3 border border-[#54091b]/10"
+                className="relative overflow-hidden rounded-xl bg-white/90 dark:bg-slate-900/30 p-2.5 sm:p-3 shadow-xs border border-[#54091b]/15 dark:border-[#54091b]/25"
               >
-                <div className="h-4 w-3/4 bg-[#54091b]/15 rounded mb-1.5"></div>
-                <div className="h-2.5 w-full bg-[#54091b]/10 rounded mb-1"></div>
-                <div className="h-2.5 w-4/5 bg-[#54091b]/10 rounded"></div>
+                {/* Smooth Shimmer Glow Layer */}
+                <div
+                  className="pointer-events-none absolute inset-0 -translate-x-full animate-prayer-shimmer bg-gradient-to-r from-transparent via-white/70 dark:via-white/20 to-transparent"
+                  aria-hidden="true"
+                />
+
+                {/* Top Row: Title Skeleton & Source/Date Metadata */}
+                <div className="flex items-center justify-between gap-2">
+                  <div
+                    className="h-3.5 sm:h-4 rounded-md bg-[#54091b]/15 dark:bg-[#54091b]/25 animate-pulse"
+                    style={{ width: n === 1 ? "64%" : "52%" }}
+                  />
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="h-2.5 w-8 rounded-full bg-[#54091b]/10 dark:bg-[#54091b]/20 animate-pulse" />
+                    <div className="h-2.5 w-10 rounded bg-[#54091b]/10 dark:bg-[#54091b]/20 animate-pulse" />
+                  </div>
+                </div>
+
+                {/* Description Skeleton Lines */}
+                <div className="mt-2 space-y-1.5">
+                  <div className="h-2.5 w-full rounded bg-[#54091b]/10 dark:bg-[#54091b]/15 animate-pulse" />
+                  <div
+                    className="h-2.5 rounded bg-[#54091b]/10 dark:bg-[#54091b]/15 animate-pulse"
+                    style={{ width: n === 1 ? "85%" : "70%" }}
+                  />
+                </div>
+
+                {/* Bottom Action Bar Skeleton */}
+                <div className="mt-2.5 flex items-center justify-between border-t border-[#54091b]/10 dark:border-[#54091b]/15 pt-1.5">
+                  <div className="flex items-center gap-1.5 rounded-full px-2 py-0.5 bg-[#54091b]/8 dark:bg-[#54091b]/15 animate-pulse">
+                    <div className="h-2.5 w-2.5 rounded-full bg-[#54091b]/20 dark:bg-[#54091b]/30" />
+                    <div className="h-2 w-16 sm:w-20 rounded bg-[#54091b]/15 dark:bg-[#54091b]/25" />
+                  </div>
+                  <div className="h-4 w-10 sm:w-12 rounded-md bg-[#54091b]/8 dark:bg-[#54091b]/15 animate-pulse" />
+                </div>
               </div>
             ))}
           </div>

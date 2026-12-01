@@ -110,7 +110,14 @@ const toImageObject = () =>
 
           if (!url && !public_id) return undefined;
 
-          return { url, public_id };
+          return {
+            url,
+            public_id,
+            ...(parsed.originalUrl ? { originalUrl: parsed.originalUrl } : {}),
+            ...(parsed.originalKey ? { originalKey: parsed.originalKey } : {}),
+            ...(parsed.optimizedUrl ? { optimizedUrl: parsed.optimizedUrl } : {}),
+            ...(parsed.optimizedKey ? { optimizedKey: parsed.optimizedKey } : {}),
+          };
         }
       } catch {
         // treat as direct URL
@@ -126,16 +133,27 @@ const toImageObject = () =>
       const url = normalized.url || normalized.secure_url || "";
       const public_id = normalized.public_id || "";
 
-      if (!url && !public_id) return undefined;
+      if (!url && !public_id) return null;
 
       return {
         url,
         public_id,
+        ...(normalized.originalUrl ? { originalUrl: normalized.originalUrl } : {}),
+        ...(normalized.originalKey ? { originalKey: normalized.originalKey } : {}),
+        ...(normalized.optimizedUrl ? { optimizedUrl: normalized.optimizedUrl } : {}),
+        ...(normalized.optimizedKey ? { optimizedKey: normalized.optimizedKey } : {}),
       };
     }
 
     return undefined;
-  }, z.object({ url: z.string().default(""), public_id: z.string().default("") }).nullable().optional());
+  }, z.object({
+    url: z.string().default(""),
+    public_id: z.string().default(""),
+    originalUrl: z.string().optional(),
+    originalKey: z.string().optional(),
+    optimizedUrl: z.string().optional(),
+    optimizedKey: z.string().optional(),
+  }).nullable().optional());
 
 const pastorBodySchema = z.object({
   name: toTrimmedString(),

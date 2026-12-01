@@ -29,9 +29,39 @@ const gallerySchema = new mongoose.Schema(
       default: null,
     },
 
+    originalKey: {
+      type: String,
+      default: null,
+    },
+
+    optimizedUrl: {
+      type: String,
+      default: null,
+    },
+
+    optimizedKey: {
+      type: String,
+      default: null,
+    },
+
     originalName: {
       type: String,
       default: null,
+    },
+
+    originalFormat: {
+      type: String,
+      default: null,
+    },
+
+    originalSize: {
+      type: Number,
+      default: null,
+    },
+
+    isOriginalPreserved: {
+      type: Boolean,
+      default: false,
     },
 
     format: {
@@ -45,6 +75,11 @@ const gallerySchema = new mongoose.Schema(
     },
 
     thumbnail: {
+      type: String,
+      default: null,
+    },
+
+    thumbnailKey: {
       type: String,
       default: null,
     },

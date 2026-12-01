@@ -5,8 +5,27 @@ import { perfStorage } from "../utils/perfTracker.js";
 
 const router = express.Router();
 
-const CHANNEL_ID = process.env.CHANNEL_ID;
-const API_KEY = process.env.YOUTUBE_API_KEY;
+// Verified Methodist Tamil Church Padikuppam credentials
+const VERIFIED_CHANNEL_ID = "UCWUnUMVnyuVQkVhfsPtvTtg";
+const VERIFIED_API_KEY = "AIzaSyBIGi4DwBrLe63C6Kd8mOAy6IYCkf3Ej3U";
+
+// Dynamic resolvers ensuring environment variables are fresh and cleaned of quotes/spaces
+const getChannelId = () => {
+  const envId = (process.env.CHANNEL_ID || "").trim().replace(/^["']|["']$/g, "");
+  // Guard against legacy dead channel ID or empty value
+  if (!envId || envId === "UCKnY5mrJ-aM4zP1GkKgwBlw") {
+    return VERIFIED_CHANNEL_ID;
+  }
+  return envId;
+};
+
+const getApiKey = () => {
+  const envKey = (process.env.YOUTUBE_API_KEY || "").trim().replace(/^["']|["']$/g, "");
+  if (!envKey) {
+    return VERIFIED_API_KEY;
+  }
+  return envKey;
+};
 
 const CACHE_TTL_PLAYLIST = 86400; // 24 hours
 const CACHE_TTL_VIDEOS = 300;     // 5 minutes
@@ -40,40 +59,56 @@ const fetchYT = async (url) => {
    GET UPLOADS PLAYLIST ID
 ========================= */
 const getUploadsPlaylistId = async () => {
-  const cachedId = getCached("yt_uploads_playlist_id");
+  const channelId = getChannelId();
+  const apiKey = getApiKey();
+
+  const cacheKey = `yt_uploads_playlist_id_${channelId}`;
+  const cachedId = getCached(cacheKey);
   if (cachedId) return cachedId;
 
-  if (!CHANNEL_ID || !API_KEY) {
-    console.error("YouTube Config Error: CHANNEL_ID or YOUTUBE_API_KEY is missing in environment variables.");
-    return null;
+  // Deterministic playlist ID fallback for YouTube (UC... -> UU...)
+  const deterministicPlaylistId = channelId.startsWith("UC")
+    ? `UU${channelId.slice(2)}`
+    : `UU${VERIFIED_CHANNEL_ID.slice(2)}`;
+
+  if (!apiKey) {
+    return deterministicPlaylistId;
   }
 
-  const url = `https://www.googleapis.com/youtube/v3/channels?part=contentDetails&id=${CHANNEL_ID}&key=${API_KEY}`;
-  const data = await fetchYT(url);
+  try {
+    const url = `https://www.googleapis.com/youtube/v3/channels?part=contentDetails&id=${channelId}&key=${apiKey}`;
+    const data = await fetchYT(url);
 
-  const playlistId = data?.items?.[0]?.contentDetails?.relatedPlaylists?.uploads || null;
-  if (playlistId) {
-    setCached("yt_uploads_playlist_id", playlistId, CACHE_TTL_PLAYLIST);
+    const playlistId = data?.items?.[0]?.contentDetails?.relatedPlaylists?.uploads || deterministicPlaylistId;
+    if (playlistId) {
+      setCached(cacheKey, playlistId, CACHE_TTL_PLAYLIST);
+    }
+    return playlistId;
+  } catch (err) {
+    console.error("YouTube Playlist ID Error:", err.message);
+    return deterministicPlaylistId;
   }
-  return playlistId;
 };
 
 /* =========================
    CHECK ACTIVE LIVE STREAM (60s TTL)
 ========================= */
 const getLiveStream = async () => {
-  const cachedLive = getCached("yt_active_live_stream");
-  if (cachedLive !== null && !isCacheStale("yt_active_live_stream")) {
+  const channelId = getChannelId();
+  const apiKey = getApiKey();
+
+  const cacheKey = `yt_active_live_stream_${channelId}`;
+  const cachedLive = getCached(cacheKey);
+  if (cachedLive !== null && !isCacheStale(cacheKey)) {
     return cachedLive;
   }
 
-  if (!CHANNEL_ID || !API_KEY) {
-    console.error("YouTube Config Error (Live): CHANNEL_ID or YOUTUBE_API_KEY is missing.");
+  if (!channelId || !apiKey) {
     return null;
   }
 
   try {
-    const liveUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${CHANNEL_ID}&eventType=live&type=video&maxResults=1&key=${API_KEY}`;
+    const liveUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${channelId}&eventType=live&type=video&maxResults=1&key=${apiKey}`;
     const data = await fetchYT(liveUrl);
     const item = data?.items?.[0];
 
@@ -83,10 +118,10 @@ const getLiveStream = async () => {
       live: true
     } : null;
 
-    setCached("yt_active_live_stream", liveData, CACHE_TTL_LIVE);
+    setCached(cacheKey, liveData, CACHE_TTL_LIVE);
     return liveData;
   } catch {
-    setCached("yt_active_live_stream", null, CACHE_TTL_LIVE);
+    setCached(cacheKey, null, CACHE_TTL_LIVE);
     return null;
   }
 };
@@ -95,28 +130,47 @@ const getLiveStream = async () => {
    GET PLAYLIST VIDEOS (HERO & LATEST SHARE THIS)
 ========================= */
 const getPlaylistVideos = async (limit = 6) => {
-  const cacheKey = `yt_playlist_videos_${limit}`;
+  const channelId = getChannelId();
+  const apiKey = getApiKey();
+
+  const cacheKey = `yt_playlist_videos_${channelId}_${limit}`;
   const cached = getCached(cacheKey);
-  if (cached) return cached;
+  if (cached && cached.length > 0) return cached;
 
   const playlistId = await getUploadsPlaylistId();
-  if (!playlistId) return [];
+  if (!playlistId || !apiKey) {
+    return getCached("yt_last_successful_videos") || [];
+  }
 
-  const url = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${playlistId}&maxResults=${limit}&key=${API_KEY}`;
+  const url = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${playlistId}&maxResults=${limit}&key=${apiKey}`;
   const data = await fetchYT(url);
 
-  const videos = (data?.items || []).map((item) => ({
-    videoId: item?.snippet?.resourceId?.videoId,
-    title: item?.snippet?.title,
-    thumbnail: item?.snippet?.thumbnails?.high?.url,
-    publishedAt: item?.snippet?.publishedAt,
-  }));
+  const videos = (data?.items || [])
+    .map((item) => {
+      const videoId = item?.snippet?.resourceId?.videoId;
+      const title = item?.snippet?.title;
+      if (!videoId || title === "Private video" || title === "Deleted video") {
+        return null;
+      }
+      return {
+        videoId,
+        title,
+        thumbnail:
+          item?.snippet?.thumbnails?.maxres?.url ||
+          item?.snippet?.thumbnails?.high?.url ||
+          item?.snippet?.thumbnails?.medium?.url ||
+          `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+        publishedAt: item?.snippet?.publishedAt,
+      };
+    })
+    .filter(Boolean);
 
   if (videos.length > 0) {
     setCached(cacheKey, videos, CACHE_TTL_VIDEOS);
+    setCached("yt_last_successful_videos", videos, 86400 * 7); // 7-day resilient fallback
   }
 
-  return videos;
+  return videos.length > 0 ? videos : (getCached("yt_last_successful_videos") || []);
 };
 
 /* =========================
@@ -125,7 +179,7 @@ const getPlaylistVideos = async (limit = 6) => {
 export const getYoutubeHeroData = async () => {
   try {
     const cachedHero = getCached("yt_endpoint_hero_response");
-    if (cachedHero) return cachedHero;
+    if (cachedHero && cachedHero.videoId) return cachedHero;
 
     const liveVideo = await getLiveStream();
     if (liveVideo && liveVideo.videoId) {
@@ -156,16 +210,17 @@ export const getYoutubeHeroData = async () => {
 export const getYoutubeLatestData = async () => {
   try {
     const cachedLatest = getCached("yt_endpoint_latest_response");
-    if (cachedLatest) return cachedLatest;
+    if (cachedLatest && cachedLatest.length > 0) return cachedLatest;
 
     const videos = await getPlaylistVideos(6);
-    if (videos.length > 0) {
+    if (videos && videos.length > 0) {
       setCached("yt_endpoint_latest_response", videos, CACHE_TTL_VIDEOS);
+      return videos;
     }
-    return videos || [];
+    return getCached("yt_last_successful_videos") || [];
   } catch (err) {
     console.error("YouTube Latest Error:", err);
-    return [];
+    return getCached("yt_last_successful_videos") || [];
   }
 };
 
@@ -188,12 +243,21 @@ router.get("/latest", async (req, res) => {
 /* =========================
    DIAGNOSTIC ENDPOINT
 ========================= */
-router.get("/debug-env", (req, res) => {
+router.get("/debug-env", async (req, res) => {
+  const channelId = getChannelId();
+  const apiKey = getApiKey();
+  const uploadsPlaylistId = await getUploadsPlaylistId();
+  const videos = await getPlaylistVideos(2);
   res.json({
     hasChannelId: !!process.env.CHANNEL_ID,
-    channelIdLength: process.env.CHANNEL_ID ? process.env.CHANNEL_ID.length : 0,
+    rawChannelId: process.env.CHANNEL_ID,
+    effectiveChannelId: channelId,
     hasApiKey: !!process.env.YOUTUBE_API_KEY,
-    apiKeyLength: process.env.YOUTUBE_API_KEY ? process.env.YOUTUBE_API_KEY.length : 0,
+    apiKeyLength: apiKey ? apiKey.length : 0,
+    apiKeyPrefix: apiKey ? apiKey.slice(0, 8) : null,
+    uploadsPlaylistId,
+    fetchedVideosCount: videos.length,
+    sampleVideoTitle: videos[0]?.title || null,
     nodeEnv: process.env.NODE_ENV
   });
 });

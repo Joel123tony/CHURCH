@@ -156,3 +156,35 @@ export const compressPdf = async (inputPath) => {
     return { filePath: inputPath, originalSize: fallbackSize, compressedSize: fallbackSize, isCompressed: false };
   }
 };
+
+export const extractVideoThumbnail = (inputPath) => {
+  const tryAtTimestamp = (seekSeconds, outputPath) =>
+    new Promise((resolve) => {
+      try {
+        ffmpeg(inputPath)
+          .inputOptions([`-ss ${seekSeconds}`])
+          .outputOptions(["-vframes 1", "-q:v 2"])
+          .output(outputPath)
+          .on("end", () => resolve(fs.existsSync(outputPath) && fs.statSync(outputPath).size > 0))
+          .on("error", () => resolve(false))
+          .run();
+      } catch {
+        resolve(false);
+      }
+    });
+
+  return (async () => {
+    try {
+      if (!inputPath || !fs.existsSync(inputPath)) return null;
+      const outputPath = path.join(
+        os.tmpdir(),
+        `thumb-${Date.now()}-${Math.random().toString(36).substring(2, 8)}.jpg`
+      );
+      if (await tryAtTimestamp(1, outputPath)) return outputPath;
+      if (await tryAtTimestamp(0, outputPath)) return outputPath;
+      return null;
+    } catch {
+      return null;
+    }
+  })();
+};

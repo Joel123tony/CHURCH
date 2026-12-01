@@ -30,6 +30,26 @@ const pastorSchema = new mongoose.Schema(
         type: String,
         default: "",
       },
+
+      originalUrl: {
+        type: String,
+        default: "",
+      },
+
+      originalKey: {
+        type: String,
+        default: "",
+      },
+
+      optimizedUrl: {
+        type: String,
+        default: "",
+      },
+
+      optimizedKey: {
+        type: String,
+        default: "",
+      },
     },
 
     joinedYear: {

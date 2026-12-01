@@ -9,6 +9,7 @@ import ContentBlock from "../models/ContentBlock.js";
 
 import upload from "../middleware/upload.js";
 import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
+import { cleanupPastorImageStorage, clearPastorCaches } from "../controllers/pastorController.js";
 import { spawn } from "child_process";
 import path from "path";
 import fs from "fs";
@@ -103,13 +104,19 @@ router.post(
 
       if (req.file) {
         const uploadResult = await uploadToCloudinary(req.file.path, {
-          folder: "mtc-padikuppam/pastors/profile-images",
+          folder: "pastors",
+          originalName: req.file.originalname,
+          contentType: req.file.mimetype,
           resource_type: "image"
         });
 
         image = {
-          url: uploadResult.url || uploadResult.optimized_url,
-          public_id: uploadResult.public_id,
+          url: uploadResult.optimizedUrl || uploadResult.url || uploadResult.optimized_url,
+          public_id: uploadResult.optimizedKey || uploadResult.public_id,
+          originalUrl: uploadResult.originalUrl || uploadResult.url,
+          originalKey: uploadResult.originalKey || "",
+          optimizedUrl: uploadResult.optimizedUrl || uploadResult.url || uploadResult.optimized_url,
+          optimizedKey: uploadResult.optimizedKey || uploadResult.public_id,
           type: uploadResult.resource_type || uploadResult.type,
         };
       }
@@ -118,6 +125,8 @@ router.post(
         ...req.body,
         image,
       });
+
+      clearPastorCaches();
 
       res.status(201).json({
         success: true,
@@ -146,10 +155,9 @@ router.put(
   auth,
   upload.single("file"),
   async (req, res) => {
+    let uploadedNewImage = null;
     try {
-      const pastor = await Pastor.findById(
-        req.params.id
-      );
+      const pastor = await Pastor.findById(req.params.id);
 
       if (!pastor) {
         return res.status(404).json({
@@ -158,19 +166,28 @@ router.put(
         });
       }
 
+      const previousImage = pastor.image?.toObject ? pastor.image.toObject() : pastor.image;
+      const previousPhoto = pastor.photo || "";
       let image = pastor.image;
 
       if (req.file) {
         const uploadResult = await uploadToCloudinary(req.file.path, {
-          folder: "mtc-padikuppam/pastors/profile-images",
+          folder: "pastors",
+          originalName: req.file.originalname,
+          contentType: req.file.mimetype,
           resource_type: "image"
         });
 
         image = {
-          url: uploadResult.url || uploadResult.optimized_url,
-          public_id: uploadResult.public_id,
+          url: uploadResult.optimizedUrl || uploadResult.url || uploadResult.optimized_url,
+          public_id: uploadResult.optimizedKey || uploadResult.public_id,
+          originalUrl: uploadResult.originalUrl || uploadResult.url,
+          originalKey: uploadResult.originalKey || "",
+          optimizedUrl: uploadResult.optimizedUrl || uploadResult.url || uploadResult.optimized_url,
+          optimizedKey: uploadResult.optimizedKey || uploadResult.public_id,
           type: uploadResult.resource_type || uploadResult.type,
         };
+        uploadedNewImage = image;
       }
 
       const updated = await Pastor.findByIdAndUpdate(
@@ -185,11 +202,23 @@ router.put(
         }
       );
 
+      // Only delete previous R2/Cloudinary images AFTER DB update succeeds
+      if (req.file && (previousImage || previousPhoto)) {
+        await cleanupPastorImageStorage(previousImage, updated.image, previousPhoto);
+      }
+
+      clearPastorCaches();
+
       res.status(200).json({
         success: true,
         pastor: updated,
       });
     } catch (err) {
+      if (uploadedNewImage) {
+        await cleanupPastorImageStorage(uploadedNewImage).catch((e) =>
+          console.warn("Admin Pastor update rollback warning:", e.message)
+        );
+      }
       console.error("Update Pastor Error:", err);
 
       res.status(500).json({
@@ -209,9 +238,7 @@ router.put(
 ================================================== */
 router.delete("/pastors/:id", auth, async (req, res) => {
   try {
-    const pastor = await Pastor.findByIdAndDelete(
-      req.params.id
-    );
+    const pastor = await Pastor.findById(req.params.id);
 
     if (!pastor) {
       return res.status(404).json({
@@ -219,6 +246,17 @@ router.delete("/pastors/:id", auth, async (req, res) => {
         message: "Pastor not found",
       });
     }
+
+    const oldImage = pastor.image?.toObject ? pastor.image.toObject() : pastor.image;
+    const oldPhoto = pastor.photo || "";
+
+    await pastor.deleteOne();
+
+    if (oldImage || oldPhoto) {
+      await cleanupPastorImageStorage(oldImage, null, oldPhoto);
+    }
+
+    clearPastorCaches();
 
     res.status(200).json({
       success: true,

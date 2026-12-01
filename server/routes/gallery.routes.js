@@ -87,11 +87,19 @@ router.get(
   downloadMedia
 );
 
+const handleOptionalGalleryUpload = (req, res, next) => {
+  if (req.is("multipart/form-data")) {
+    return handleGalleryUpload(req, res, next);
+  }
+  return next();
+};
+
 /* =========================
    UPDATE MEDIA
 ========================= */
 router.put(
   "/:id",
+  handleOptionalGalleryUpload,
   updateMedia
 );
 

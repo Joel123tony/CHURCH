@@ -1,11 +1,46 @@
 import Book from "../models/Book.js";
 import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
 import { deleteFromCloudinary } from "../utils/deleteFromCloudinary.js";
+import { deleteDualFromR2, isR2Configured } from "../services/r2Service.js";
 import { getCached, setCached, clearCache } from "../utils/cache.js";
 import { compressImage, compressPdf } from "../utils/compressMedia.js";
 import fs from "fs";
 
 const CACHE_KEY = "books_all";
+
+const cleanupBookStorageTargets = async (book, type = "all") => {
+  if (!book) return;
+  const r2Keys = [];
+
+  if (type === "all" || type === "pdf") {
+    if (book.pdfOriginalKey) r2Keys.push(book.pdfOriginalKey);
+    if (book.pdfOptimizedKey) r2Keys.push(book.pdfOptimizedKey);
+    if (book.pdf_public_id) {
+      if (isR2Configured() && (book.pdf_public_id.includes("/") || book.pdfUrl?.includes(".r2."))) {
+        r2Keys.push(book.pdf_public_id);
+      } else {
+        const rType = book.pdfUrl && book.pdfUrl.includes("/raw/") ? "raw" : "image";
+        await deleteFromCloudinary(book.pdf_public_id, rType);
+      }
+    }
+  }
+
+  if (type === "all" || type === "cover") {
+    if (book.coverOriginalKey) r2Keys.push(book.coverOriginalKey);
+    if (book.coverOptimizedKey) r2Keys.push(book.coverOptimizedKey);
+    if (book.cover_public_id) {
+      if (isR2Configured() && (book.cover_public_id.includes("/") || book.coverImageUrl?.includes(".r2."))) {
+        r2Keys.push(book.cover_public_id);
+      } else {
+        await deleteFromCloudinary(book.cover_public_id);
+      }
+    }
+  }
+
+  if (r2Keys.length && isR2Configured()) {
+    await deleteDualFromR2(r2Keys);
+  }
+};
 
 /* =========================
   CREATE BOOK
@@ -36,7 +71,7 @@ export const createBook = async (req, res) => {
     }
 
     const { title, date, author, category } = req.body;
-    
+
     if (!title) {
       return res.status(400).json({
         success: false,
@@ -44,89 +79,89 @@ export const createBook = async (req, res) => {
       });
     }
 
-    // Derive a safe filename from the original upload or the title
     const pdfOriginalName = req.files.pdfFile[0].originalname || "book.pdf";
     const safePdfName = pdfOriginalName
       .replace(/[^a-zA-Z0-9._-]/g, "_")
-      .replace(/\.pdf$/i, ""); // Remove .pdf temporarily
+      .replace(/\.pdf$/i, "");
 
-    // COMPRESS PDF
-    console.log("Compressing PDF...");
     let pdfUploadPath = req.files.pdfFile[0].path;
-    try {
-      const pdfCompResult = await compressPdf(pdfUploadPath);
-      if (pdfCompResult.isCompressed) {
-        optimizedPdfPath = pdfCompResult.filePath;
-        pdfUploadPath = optimizedPdfPath;
-        console.log(`PDF Compressed: ${pdfCompResult.originalSize} -> ${pdfCompResult.compressedSize}`);
-      } else {
-        console.log("PDF compression skipped or not beneficial.");
+    if (!isR2Configured()) {
+      try {
+        const pdfCompResult = await compressPdf(pdfUploadPath);
+        if (pdfCompResult.isCompressed) {
+          optimizedPdfPath = pdfCompResult.filePath;
+          pdfUploadPath = optimizedPdfPath;
+        }
+      } catch (compErr) {
+        console.error("PDF compression failed, using original:", compErr);
       }
-    } catch (compErr) {
-      console.error("PDF compression failed, using original:", compErr);
     }
 
-    // Upload PDF — enforce resource_type: "raw" and include .pdf in public_id
-    console.log("Uploading PDF to Cloudinary...");
+    console.log("Uploading PDF to storage...");
     let pdfUpload;
     try {
       pdfUpload = await uploadToCloudinary(pdfUploadPath, {
-        folder: "mtc-padikuppam/books/pdfs",
+        folder: "books",
+        originalName: pdfOriginalName,
+        contentType: "application/pdf",
         resource_type: "raw",
-        public_id: safePdfName + "_" + Date.now() + ".pdf",
+        public_id: `${safePdfName}_${Date.now()}.pdf`,
       });
-      console.log("PDF Upload Success:", pdfUpload.secure_url || pdfUpload.url);
+      console.log("PDF Upload Success:", pdfUpload.optimizedUrl || pdfUpload.url);
     } catch (uploadErr) {
-      console.error("PDF Cloudinary Upload Failed:", uploadErr);
+      console.error("PDF Upload Failed:", uploadErr);
       return res.status(500).json({
         success: false,
-        message: "Failed to upload PDF to Cloudinary: " + uploadErr.message
+        message: "Failed to upload PDF: " + uploadErr.message,
       });
     }
 
-    // Upload Cover Image (or use pre-uploaded URL)
     let coverUrl = req.body.coverImageUrl;
     let coverPublicId = req.body.cover_public_id || null;
+    let coverOriginalUrl = req.body.coverOriginalUrl || null;
+    let coverOriginalKey = req.body.coverOriginalKey || null;
+    let coverOptimizedUrl = req.body.coverOptimizedUrl || coverUrl || null;
+    let coverOptimizedKey = req.body.coverOptimizedKey || coverPublicId || null;
 
     if (req.files.coverImage && req.files.coverImage[0]) {
-      // COMPRESS COVER
-      console.log("Compressing Cover Image...");
       let coverUploadPath = req.files.coverImage[0].path;
-      try {
-        const coverCompResult = await compressImage(coverUploadPath);
-        if (coverCompResult.isCompressed) {
-          optimizedCoverPath = coverCompResult.filePath;
-          coverUploadPath = optimizedCoverPath;
-          console.log(`Cover Compressed: ${coverCompResult.originalSize} -> ${coverCompResult.compressedSize}`);
-        } else {
-          console.log("Cover compression skipped or not beneficial.");
+      if (!isR2Configured()) {
+        try {
+          const coverCompResult = await compressImage(coverUploadPath);
+          if (coverCompResult.isCompressed) {
+            optimizedCoverPath = coverCompResult.filePath;
+            coverUploadPath = optimizedCoverPath;
+          }
+        } catch (compErr) {
+          console.error("Cover compression failed, using original:", compErr);
         }
-      } catch (compErr) {
-        console.error("Cover compression failed, using original:", compErr);
       }
 
-      console.log("Uploading Cover to Cloudinary...");
+      console.log("Uploading Cover to storage...");
       try {
         const coverUpload = await uploadToCloudinary(coverUploadPath, {
-          folder: "mtc-padikuppam/books/covers",
+          folder: "books",
+          originalName: req.files.coverImage[0].originalname,
+          contentType: req.files.coverImage[0].mimetype,
           resource_type: "image",
         });
-        coverUrl = coverUpload.url || coverUpload.optimized_url;
+        coverUrl = coverUpload.optimizedUrl || coverUpload.url || coverUpload.optimized_url;
         coverPublicId = coverUpload.public_id;
+        coverOriginalUrl = coverUpload.originalUrl || coverUrl;
+        coverOriginalKey = coverUpload.originalKey || null;
+        coverOptimizedUrl = coverUrl;
+        coverOptimizedKey = coverUpload.optimizedKey || coverPublicId;
         console.log("Cover Upload Success:", coverUrl);
       } catch (uploadErr) {
-        console.error("Cover Cloudinary Upload Failed:", uploadErr);
+        console.error("Cover Upload Failed:", uploadErr);
         return res.status(500).json({
           success: false,
-          message: "Failed to upload cover to Cloudinary: " + uploadErr.message
+          message: "Failed to upload cover: " + uploadErr.message,
         });
       }
     }
 
-    // Validate the PDF URL before saving
-    const finalPdfUrl = pdfUpload.url || pdfUpload.optimized_url;
-    console.log("📄 PDF stored at:", finalPdfUrl);
-    console.log("📄 PDF public_id:", pdfUpload.public_id);
+    const finalPdfUrl = pdfUpload.optimizedUrl || pdfUpload.url || pdfUpload.optimized_url;
 
     console.log("Saving Book to MongoDB...");
     let book;
@@ -138,18 +173,26 @@ export const createBook = async (req, res) => {
         category: category || "Pamphlet",
         pdfUrl: finalPdfUrl,
         pdf_public_id: pdfUpload.public_id,
+        pdfOriginalUrl: pdfUpload.originalUrl || finalPdfUrl,
+        pdfOriginalKey: pdfUpload.originalKey || null,
+        pdfOptimizedUrl: finalPdfUrl,
+        pdfOptimizedKey: pdfUpload.optimizedKey || pdfUpload.public_id,
         coverImageUrl: coverUrl,
         cover_public_id: coverPublicId,
+        coverOriginalUrl,
+        coverOriginalKey,
+        coverOptimizedUrl,
+        coverOptimizedKey,
       });
       console.log("MongoDB Save Success:", book._id);
     } catch (dbErr) {
       console.error("MongoDB Save Failed:", dbErr);
       return res.status(400).json({
         success: false,
-        message: "Database Error: " + (dbErr.message || "Failed to save book")
+        message: "Database Error: " + (dbErr.message || "Failed to save book"),
       });
     }
-    
+
     clearCache(CACHE_KEY);
 
     console.log("=== CREATE BOOK TRACE END ===");
@@ -164,7 +207,6 @@ export const createBook = async (req, res) => {
       message: err.message || "Failed to create book",
     });
   } finally {
-    // Cleanup temporary files
     if (req.files?.pdfFile?.[0]?.path && fs.existsSync(req.files.pdfFile[0].path)) {
       try { fs.unlinkSync(req.files.pdfFile[0].path); } catch (e) { console.error(e); }
     }
@@ -180,7 +222,6 @@ export const createBook = async (req, res) => {
   }
 };
 
-
 /* =========================
   GET ALL BOOKS
 ========================= */
@@ -192,7 +233,7 @@ export const getBooks = async (req, res) => {
     }
 
     const books = await Book.find().sort({ createdAt: -1 }).lean();
-    
+
     setCached(CACHE_KEY, books, 60);
 
     return res.json({
@@ -236,79 +277,94 @@ export const updateBook = async (req, res) => {
     if (req.files) {
       // Update PDF if provided
       if (req.files.pdfFile && req.files.pdfFile[0]) {
-        if (book.pdf_public_id) {
-          const rType = book.pdfUrl && book.pdfUrl.includes('/raw/') ? "raw" : "image";
-          await deleteFromCloudinary(book.pdf_public_id, rType);
-        }
+        await cleanupBookStorageTargets(book, "pdf");
+
         const pdfOriginalName = req.files.pdfFile[0].originalname || "book.pdf";
         const safePdfName = pdfOriginalName
           .replace(/[^a-zA-Z0-9._-]/g, "_")
           .replace(/\.pdf$/i, "");
 
-        // COMPRESS PDF
-        console.log("Compressing updated PDF...");
         let pdfUploadPath = req.files.pdfFile[0].path;
-        try {
-          const pdfCompResult = await compressPdf(pdfUploadPath);
-          if (pdfCompResult.isCompressed) {
-            optimizedPdfPath = pdfCompResult.filePath;
-            pdfUploadPath = optimizedPdfPath;
-            console.log(`Updated PDF Compressed: ${pdfCompResult.originalSize} -> ${pdfCompResult.compressedSize}`);
+        if (!isR2Configured()) {
+          try {
+            const pdfCompResult = await compressPdf(pdfUploadPath);
+            if (pdfCompResult.isCompressed) {
+              optimizedPdfPath = pdfCompResult.filePath;
+              pdfUploadPath = optimizedPdfPath;
+            }
+          } catch (compErr) {
+            console.error("PDF compression failed, using original:", compErr);
           }
-        } catch (compErr) {
-          console.error("PDF compression failed, using original:", compErr);
         }
 
         const pdfUpload = await uploadToCloudinary(pdfUploadPath, {
-          folder: "mtc-padikuppam/books/pdfs",
+          folder: "books",
+          originalName: pdfOriginalName,
+          contentType: "application/pdf",
           resource_type: "raw",
-          public_id: safePdfName + "_" + Date.now() + ".pdf",
+          public_id: `${safePdfName}_${Date.now()}.pdf`,
         });
-        updatePayload.pdfUrl = pdfUpload.url || pdfUpload.optimized_url;
+
+        updatePayload.pdfUrl = pdfUpload.optimizedUrl || pdfUpload.url || pdfUpload.optimized_url;
         updatePayload.pdf_public_id = pdfUpload.public_id;
-        console.log("📄 Updated PDF stored at:", updatePayload.pdfUrl);
+        updatePayload.pdfOriginalUrl = pdfUpload.originalUrl || updatePayload.pdfUrl;
+        updatePayload.pdfOriginalKey = pdfUpload.originalKey || null;
+        updatePayload.pdfOptimizedUrl = updatePayload.pdfUrl;
+        updatePayload.pdfOptimizedKey = pdfUpload.optimizedKey || pdfUpload.public_id;
       }
 
       // Update Cover Image if provided
       if (req.files.coverImage && req.files.coverImage[0]) {
-        if (book.cover_public_id) {
-          await deleteFromCloudinary(book.cover_public_id);
-        }
-        
-        // COMPRESS COVER
-        console.log("Compressing updated Cover Image...");
+        await cleanupBookStorageTargets(book, "cover");
+
         let coverUploadPath = req.files.coverImage[0].path;
-        try {
-          const coverCompResult = await compressImage(coverUploadPath);
-          if (coverCompResult.isCompressed) {
-            optimizedCoverPath = coverCompResult.filePath;
-            coverUploadPath = optimizedCoverPath;
-            console.log(`Updated Cover Compressed: ${coverCompResult.originalSize} -> ${coverCompResult.compressedSize}`);
+        if (!isR2Configured()) {
+          try {
+            const coverCompResult = await compressImage(coverUploadPath);
+            if (coverCompResult.isCompressed) {
+              optimizedCoverPath = coverCompResult.filePath;
+              coverUploadPath = optimizedCoverPath;
+            }
+          } catch (compErr) {
+            console.error("Cover compression failed, using original:", compErr);
           }
-        } catch (compErr) {
-          console.error("Cover compression failed, using original:", compErr);
         }
 
         const coverUpload = await uploadToCloudinary(coverUploadPath, {
-          folder: "mtc-padikuppam/books/covers",
+          folder: "books",
+          originalName: req.files.coverImage[0].originalname,
+          contentType: req.files.coverImage[0].mimetype,
           resource_type: "image",
         });
-        updatePayload.coverImageUrl = coverUpload.url || coverUpload.optimized_url;
+
+        updatePayload.coverImageUrl = coverUpload.optimizedUrl || coverUpload.url || coverUpload.optimized_url;
         updatePayload.cover_public_id = coverUpload.public_id;
+        updatePayload.coverOriginalUrl = coverUpload.originalUrl || updatePayload.coverImageUrl;
+        updatePayload.coverOriginalKey = coverUpload.originalKey || null;
+        updatePayload.coverOptimizedUrl = updatePayload.coverImageUrl;
+        updatePayload.coverOptimizedKey = coverUpload.optimizedKey || coverUpload.public_id;
       }
     }
 
     if (req.body.coverImageUrl) {
-      updatePayload.coverImageUrl = req.body.coverImageUrl;
-      if (req.body.cover_public_id) {
-        updatePayload.cover_public_id = req.body.cover_public_id;
+      if (
+        req.body.cover_public_id &&
+        req.body.cover_public_id !== book.cover_public_id
+      ) {
+        await cleanupBookStorageTargets(book, "cover");
       }
+      updatePayload.coverImageUrl = req.body.coverImageUrl;
+      if (req.body.cover_public_id) updatePayload.cover_public_id = req.body.cover_public_id;
+      if (req.body.coverOriginalUrl) updatePayload.coverOriginalUrl = req.body.coverOriginalUrl;
+      if (req.body.coverOriginalKey) updatePayload.coverOriginalKey = req.body.coverOriginalKey;
+      if (req.body.coverOptimizedUrl) updatePayload.coverOptimizedUrl = req.body.coverOptimizedUrl;
+      if (req.body.coverOptimizedKey) updatePayload.coverOptimizedKey = req.body.coverOptimizedKey;
     }
 
     const updated = await Book.findByIdAndUpdate(req.params.id, updatePayload, {
-      returnDocument: 'after',
+      returnDocument: "after",
       runValidators: true,
-      lean: true
+      lean: true,
     });
 
     clearCache(CACHE_KEY);
@@ -324,7 +380,6 @@ export const updateBook = async (req, res) => {
       message: err.message || "Failed to update book",
     });
   } finally {
-    // Cleanup temporary files
     if (req.files?.pdfFile?.[0]?.path && fs.existsSync(req.files.pdfFile[0].path)) {
       try { fs.unlinkSync(req.files.pdfFile[0].path); } catch (e) { console.error(e); }
     }
@@ -354,14 +409,7 @@ export const deleteBook = async (req, res) => {
       });
     }
 
-    if (book.pdf_public_id) {
-      const rType = book.pdfUrl && book.pdfUrl.includes('/raw/') ? "raw" : "image";
-      await deleteFromCloudinary(book.pdf_public_id, rType);
-    }
-    if (book.cover_public_id) {
-      await deleteFromCloudinary(book.cover_public_id);
-    }
-
+    await cleanupBookStorageTargets(book, "all");
     await Book.deleteOne({ _id: req.params.id });
 
     clearCache(CACHE_KEY);

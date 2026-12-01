@@ -186,8 +186,12 @@ export default function Books() {
       
       if (coverFile) {
         formData.append("coverImageUrl", coverFile);
-        if (uploadStats && uploadStats.public_id) {
-          formData.append("cover_public_id", uploadStats.public_id);
+        if (uploadStats) {
+          if (uploadStats.public_id) formData.append("cover_public_id", uploadStats.public_id);
+          if (uploadStats.originalUrl) formData.append("coverOriginalUrl", uploadStats.originalUrl);
+          if (uploadStats.originalKey) formData.append("coverOriginalKey", uploadStats.originalKey);
+          if (uploadStats.optimizedUrl) formData.append("coverOptimizedUrl", uploadStats.optimizedUrl);
+          if (uploadStats.optimizedKey) formData.append("coverOptimizedKey", uploadStats.optimizedKey);
         }
       }
       if (pdfFile) {
