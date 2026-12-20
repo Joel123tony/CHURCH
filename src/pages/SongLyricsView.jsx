@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import API from "../api/axios";
 import { Search, X, Sun, Moon, Download, ArrowLeft } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
+import { getOfflineSongById, searchOfflineSongs } from "../services/offlineDb";
 
 export default function SongLyricsView() {
   const { id } = useParams();
@@ -41,10 +42,20 @@ export default function SongLyricsView() {
   const fetchSong = async () => {
     setLoading(true);
     try {
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        const offlineSong = await getOfflineSongById(id);
+        setSong(offlineSong);
+        return;
+      }
       const res = await API.get(`/song-lyrics/${id}`);
       setSong(res.data.data);
     } catch (err) {
-      console.error("Failed to load song");
+      const offlineSong = await getOfflineSongById(id);
+      if (offlineSong) {
+        setSong(offlineSong);
+      } else {
+        console.error("Failed to load song");
+      }
     } finally {
       setLoading(false);
     }
@@ -62,11 +73,19 @@ export default function SongLyricsView() {
 
     searchDebounceRef.current = setTimeout(async () => {
       try {
+        if (typeof navigator !== "undefined" && !navigator.onLine) {
+          const offlineMatches = await searchOfflineSongs(query, "alphabetical");
+          setSearchResults(offlineMatches);
+          setShowSearchResults(true);
+          return;
+        }
         const res = await API.get(`/song-lyrics?search=${encodeURIComponent(query)}&sort=alphabetical`);
         setSearchResults(res.data.data);
         setShowSearchResults(true);
       } catch (err) {
-        console.error("Search failed");
+        const offlineMatches = await searchOfflineSongs(query, "alphabetical");
+        setSearchResults(offlineMatches);
+        setShowSearchResults(true);
       }
     }, 300);
   };
@@ -97,16 +116,16 @@ export default function SongLyricsView() {
       alert("Original PPT file is not available.");
       return;
     }
-    
+
     setIsDownloading(true);
     setDownloadingMode('original');
-    
+
     try {
       const response = await fetch(song.originalFileUrl);
       if (!response.ok) throw new Error("Network response was not ok");
       const blob = await response.blob();
       const blobUrl = window.URL.createObjectURL(blob);
-      
+
       const link = document.createElement('a');
       link.href = blobUrl;
       link.setAttribute('download', getFilename(".pptx", ""));
@@ -139,7 +158,7 @@ export default function SongLyricsView() {
   const triggerLanguageDownload = async (language) => {
     setIsDownloading(true);
     setDownloadingMode(language);
-    
+
     let suffix = 'Tamil';
     if (language === 'english') suffix = 'English';
     else if (language === 'bilingual') suffix = 'Tamil-English';
@@ -350,10 +369,17 @@ export default function SongLyricsView() {
                 {renderLyricsSection(song.lyricsThanglish, "Thanglish")}
               </>
             )}
+
+            {song.chords && (
+              <>
+                <div className={`my-10 border-t ${isDark ? 'border-white/10' : 'border-[#531B24]/10'}`}></div>
+                {renderLyricsSection(song.chords, "Chords")}
+              </>
+            )}
           </div>
         </div>
       </div>
-      
+
       {/* PPT Download Modal */}
       {isDownloadModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in">

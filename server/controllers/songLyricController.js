@@ -370,19 +370,25 @@ export const uploadSong = async (req, res) => {
 ========================= */
 export const getSongs = async (req, res) => {
   try {
-    const { search, sort = "newest" } = req.query;
-    let query = {};
-    
+    const { search, sort = "newest", serviceOnly, isServiceSong, isService } = req.query;
+    const conditions = [];
+
     if (search) {
-       query = {
-         $or: [
-           { title: { $regex: search, $options: "i" } },
-           { normalizedTitle: { $regex: search, $options: "i" } },
-           { titleTamil: { $regex: search, $options: "i" } },
-           { titleEnglish: { $regex: search, $options: "i" } }
-         ]
-       };
+      conditions.push({
+        $or: [
+          { title: { $regex: search, $options: "i" } },
+          { normalizedTitle: { $regex: search, $options: "i" } },
+          { titleTamil: { $regex: search, $options: "i" } },
+          { titleEnglish: { $regex: search, $options: "i" } },
+        ],
+      });
     }
+
+    if (serviceOnly === "true" || isServiceSong === "true" || isService === "true") {
+      conditions.push({ isServiceSong: true });
+    }
+
+    const query = conditions.length > 0 ? { $and: conditions } : {};
 
     let sortOption = { createdAt: -1 };
     if (sort === "oldest") sortOption = { createdAt: 1 };
@@ -402,6 +408,36 @@ export const getSongs = async (req, res) => {
 };
 
 /* =========================
+   TOGGLE SERVICE SONG FLAG (ADMIN)
+========================= */
+export const toggleServiceSong = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ success: false, message: "Invalid song ID." });
+    }
+
+    const song = await SongLyric.findById(req.params.id);
+    if (!song) {
+      return res.status(404).json({ success: false, message: "Song not found." });
+    }
+
+    const requestedFlag =
+      typeof req.body?.isServiceSong === "boolean"
+        ? req.body.isServiceSong
+        : typeof req.body?.isService === "boolean"
+          ? req.body.isService
+          : !song.isServiceSong;
+
+    song.isServiceSong = requestedFlag;
+    await song.save();
+
+    return res.json({ success: true, data: song });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+/* =========================
    GET SINGLE SONG (FOR VIEWING LYRICS)
 ========================= */
 export const getSongById = async (req, res) => {
@@ -412,6 +448,25 @@ export const getSongById = async (req, res) => {
     const song = await SongLyric.findById(req.params.id).lean();
     if (!song) return res.status(404).json({ success: false, message: "Song not found." });
     return res.json({ success: true, data: song });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+/* =========================
+   OFFLINE SYNC: BATCH FETCH FULL SONGS BY IDS
+========================= */
+export const getSongsOfflineBatch = async (req, res) => {
+  try {
+    const rawIds = Array.isArray(req.body?.ids) ? req.body.ids : [];
+    const validIds = [...new Set(rawIds.filter((id) => mongoose.isValidObjectId(id)))].slice(0, 50);
+
+    if (validIds.length === 0) {
+      return res.json({ success: true, data: [] });
+    }
+
+    const songs = await SongLyric.find({ _id: { $in: validIds } }).lean();
+    return res.json({ success: true, data: songs });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
   }

@@ -4,6 +4,8 @@ import {
   uploadSong,
   getSongs,
   getSongById,
+  getSongsOfflineBatch,
+  toggleServiceSong,
   updateSong,
   deleteSong,
   downloadSongPPT,
@@ -19,6 +21,7 @@ const router = express.Router();
    PUBLIC ROUTES
 ========================= */
 router.get("/", getSongs);
+router.post("/offline-batch", getSongsOfflineBatch);
 router.get("/:id", getSongById);
 router.get("/:id/download", downloadSongPPT);
 router.get("/:id/generate-ppt", generateTxtPPT);
@@ -29,6 +32,7 @@ router.get("/:id/generate-ppt", generateTxtPPT);
 router.post("/extract-preview", auth, uploadLyrics.single("file"), extractPreview);
 router.post("/regenerate-thanglish", auth, regenerateThanglish);
 router.post("/", auth, uploadLyrics.single("file"), uploadSong);
+router.patch("/:id/service-song", auth, toggleServiceSong);
 router.put("/:id", auth, uploadLyrics.single("file"), updateSong);
 router.delete("/:id", auth, deleteSong);
 

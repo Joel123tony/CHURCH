@@ -58,6 +58,11 @@ const songLyricSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    isServiceSong: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
   },
   {
     timestamps: true,

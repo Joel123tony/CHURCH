@@ -2,15 +2,19 @@ import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import API from "../api/axios";
-import { Search, Music, X } from "lucide-react";
+import { Search, Music, X, ArrowLeft } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
+import { searchOfflineSongs } from "../services/offlineDb";
 
 export default function SongLyrics() {
   const [songs, setSongs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const [serviceSongsOnly, setServiceSongsOnly] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const ITEMS_PER_PAGE = 15;
+  const fullSongsCacheRef = useRef([]);
+  const fetchSeqRef = useRef(0);
 
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
   const [requestSongName, setRequestSongName] = useState("");
@@ -24,17 +28,76 @@ export default function SongLyrics() {
   useEffect(() => {
     setCurrentPage(1);
     fetchSongs();
-  }, [searchQuery]);
+  }, [searchQuery, serviceSongsOnly]);
+
+  useEffect(() => {
+    const handleSongsUpdated = () => {
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        searchOfflineSongs(searchQuery, "alphabetical", { serviceOnly: serviceSongsOnly }).then(setSongs).catch(() => { });
+      }
+    };
+    window.addEventListener("mtc-offline-songs-updated", handleSongsUpdated);
+    return () => window.removeEventListener("mtc-offline-songs-updated", handleSongsUpdated);
+  }, [searchQuery, serviceSongsOnly]);
 
   const fetchSongs = async () => {
-    setLoading(true);
-    try {
-      const res = await API.get(`/song-lyrics?search=${encodeURIComponent(searchQuery)}&sort=alphabetical`);
-      setSongs(res.data.data);
-    } catch (err) {
-      console.error("Failed to load songs");
-    } finally {
+    const currentSeq = ++fetchSeqRef.current;
+
+    // Immediate instant restore when toggling OFF with empty search and cached full list
+    if (!serviceSongsOnly && !searchQuery.trim() && fullSongsCacheRef.current.length > 0) {
+      setSongs(fullSongsCacheRef.current);
       setLoading(false);
+      return;
+    }
+
+    // Show already-cached filtered service songs immediately while refreshing in background
+    if (serviceSongsOnly && fullSongsCacheRef.current.length > 0) {
+      const q = searchQuery.trim().toLowerCase();
+      const instantFiltered = fullSongsCacheRef.current.filter((song) => {
+        if (!song.isServiceSong) return false;
+        if (!q) return true;
+        return [song.title, song.normalizedTitle, song.titleTamil, song.titleEnglish].some(
+          (f) => typeof f === "string" && f.toLowerCase().includes(q)
+        );
+      });
+      setSongs(instantFiltered);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
+
+    try {
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        const offlineSongs = await searchOfflineSongs(searchQuery, "alphabetical", { serviceOnly: serviceSongsOnly });
+        if (currentSeq === fetchSeqRef.current) setSongs(offlineSongs);
+        return;
+      }
+      const params = new URLSearchParams({
+        search: searchQuery,
+        sort: "alphabetical",
+      });
+      if (serviceSongsOnly) {
+        params.set("serviceOnly", "true");
+      }
+      const res = await API.get(`/song-lyrics?${params.toString()}`);
+      if (currentSeq !== fetchSeqRef.current) return;
+
+      const list = Array.isArray(res.data?.data) ? res.data.data : [];
+      if (!serviceSongsOnly && !searchQuery.trim()) {
+        fullSongsCacheRef.current = list;
+      } else if (serviceSongsOnly && !searchQuery.trim() && fullSongsCacheRef.current.length > 0) {
+        const serviceIds = new Set(list.map((item) => item._id));
+        fullSongsCacheRef.current = fullSongsCacheRef.current.map((item) => ({
+          ...item,
+          isServiceSong: serviceIds.has(item._id),
+        }));
+      }
+      setSongs(list);
+    } catch (err) {
+      const offlineSongs = await searchOfflineSongs(searchQuery, "alphabetical", { serviceOnly: serviceSongsOnly });
+      if (currentSeq === fetchSeqRef.current) setSongs(offlineSongs);
+    } finally {
+      if (currentSeq === fetchSeqRef.current) setLoading(false);
     }
   };
 
@@ -49,7 +112,11 @@ export default function SongLyrics() {
       toast.error(t("Please enter the song name."));
       return;
     }
-    
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      toast.error(t("Unable to send the request. Please try again."));
+      return;
+    }
+
     setIsSubmittingRequest(true);
     try {
       await API.post("/song-requests", {
@@ -84,17 +151,38 @@ export default function SongLyrics() {
 
   return (
     <div className="min-h-screen bg-[#F4EFE7] pb-20">
-      
+
       {/* =========================
           STICKY SECONDARY NAV 
       ========================= */}
       <div className="sticky top-20 z-40 bg-[#F4EFE7] border-b border-[#d4af37]/20 shadow-sm pt-4 pb-4">
         <div className="container-custom mx-auto px-4 sm:px-6">
-          <div className="max-w-3xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#531B24]">{t("Song Lyrics")}</h1>
-            
+          <div className="max-w-3xl mx-auto flex flex-col gap-3.5">
+            <div className="flex items-center justify-between gap-3">
+              <h1 className="text-2xl sm:text-3xl font-bold text-[#531B24] truncate">{t("Song Lyrics")}</h1>
+
+              <button
+                type="button"
+                aria-pressed={serviceSongsOnly}
+                onClick={() => setServiceSongsOnly((prev) => !prev)}
+                className={`shrink-0 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#5d1324] px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-bold whitespace-nowrap transition-colors shadow-sm ${serviceSongsOnly
+                  ? "bg-[#5d1324] text-white hover:bg-[#490f1c]"
+                  : "bg-white text-[#5d1324] hover:bg-[#5d1324]/5"
+                  }`}
+              >
+                {serviceSongsOnly ? (
+                  <>
+                    <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" aria-hidden="true" />
+                    <span>Back</span>
+                  </>
+                ) : (
+                  <span>Service Songs</span>
+                )}
+              </button>
+            </div>
+
             {/* Search Bar */}
-            <div className="relative shadow-sm rounded-xl bg-white flex items-center p-1 sm:p-1.5 border border-[#d4af37]/30 w-full sm:w-80 shrink-0">
+            <div className="relative shadow-sm rounded-xl bg-white flex items-center p-1 sm:p-1.5 border border-[#d4af37]/30 w-full">
               <Search className="h-5 w-5 text-slate-400 ml-2.5 shrink-0" />
               <input
                 ref={searchInputRef}
@@ -105,8 +193,8 @@ export default function SongLyrics() {
                 className="w-full bg-transparent px-3 py-2 text-base focus:outline-none text-slate-800"
               />
               {searchQuery && (
-                <button 
-                  onClick={() => setSearchQuery("")} 
+                <button
+                  onClick={() => setSearchQuery("")}
                   className="p-1.5 text-slate-400 hover:text-slate-600 transition-colors rounded-full mr-1 shrink-0"
                   aria-label="Clear search"
                 >
@@ -132,7 +220,7 @@ export default function SongLyrics() {
             <div className="flex flex-col items-center justify-center py-16 bg-white rounded-3xl border border-[#d4af37]/20 shadow-sm px-6 text-center">
               <Music className="w-16 h-16 text-slate-300 mb-4" />
               <p className="text-slate-500 font-medium text-lg mb-2">{t("Song not found")}</p>
-              
+
               {searchQuery && (
                 <>
                   <p className="text-slate-400 text-sm mb-6 max-w-sm">
@@ -150,8 +238,8 @@ export default function SongLyrics() {
           ) : (
             <div className="flex flex-col border-t border-[#531B24]/10 mt-6">
               {currentSongs.map((song) => (
-                <Link 
-                  key={song._id} 
+                <Link
+                  key={song._id}
                   to={`/song-lyrics/${song._id}`}
                   className="group block py-4 sm:py-5 border-b border-[#531B24]/10 hover:bg-[#531B24]/5 transition-colors px-3 sm:px-4 -mx-3 sm:-mx-4 rounded-xl sm:rounded-none"
                 >
@@ -179,17 +267,16 @@ export default function SongLyrics() {
               >
                 <span className="text-lg leading-none">‹</span> Previous
               </button>
-              
+
               <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
                   <button
                     key={pageNum}
                     onClick={() => handlePageChange(pageNum)}
-                    className={`transition-all px-1 ${
-                      currentPage === pageNum 
-                        ? 'text-[#531B24] border-b-2 border-[#531B24] font-bold' 
-                        : 'hover:text-[#531B24]'
-                    }`}
+                    className={`transition-all px-1 ${currentPage === pageNum
+                      ? 'text-[#531B24] border-b-2 border-[#531B24] font-bold'
+                      : 'hover:text-[#531B24]'
+                      }`}
                   >
                     {pageNum}
                   </button>

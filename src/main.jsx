@@ -1,5 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+import { registerSW } from "virtual:pwa-register";
 import App from "./App";
 import "./index.css";
 
@@ -9,10 +10,11 @@ ReactDOM.createRoot(document.getElementById("root")).render(
   </React.StrictMode>
 );
 
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch((error) => {
-      console.warn('Service Worker registration failed:', error);
-    });
+if ("serviceWorker" in navigator) {
+  registerSW({
+    immediate: true,
+    onRegisterError(error) {
+      console.warn("Service Worker registration failed:", error);
+    },
   });
 }

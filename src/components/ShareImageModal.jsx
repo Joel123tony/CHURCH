@@ -1,9 +1,7 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Share2, ChevronLeft, ChevronRight, Loader2, AlignLeft, AlignCenter, AlignRight, Check , Download} from 'lucide-react';
-
-
-import { renderVerseCanvas } from '../utils/canvasRenderer';
+import { X, Share2, ChevronLeft, ChevronRight, Loader2, AlignLeft, AlignCenter, AlignRight, Check, Download } from 'lucide-react';
+import { getRecommendedFontSize, renderVerseCanvas } from '../utils/canvasRenderer';
 
 const THEMES = [
   {
@@ -61,7 +59,7 @@ const FONTS_TA = [
 ];
 
 const COLORS = [
-  { name: 'Theme Default', value: '' }, 
+  { name: 'Theme Default', value: '' },
   { name: 'White', value: '#FFFFFF' },
   { name: 'Black', value: '#000000' },
   { name: 'Burgundy', value: '#5B0E21' },
@@ -78,49 +76,52 @@ const ALIGNMENTS = [
 ];
 
 const SIZES = [16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40];
+const FONT_STYLESHEET_URL = 'https://fonts.googleapis.com/css2?family=Catamaran:wght@400;500;700&family=Cormorant+Garamond:wght@400;500;700&family=Crimson+Text:wght@400;500;700&family=Hind+Madurai:wght@400;500;700&family=Libre+Baskerville:wght@400;500;700&family=Merriweather:wght@400;500;700&family=Mukta+Malar:wght@400;500;700&family=Noto+Sans+Tamil:wght@400;500;700&family=Noto+Serif+Tamil:wght@400;500;700&family=Playfair+Display:wght@400;500;700&display=swap';
 
 export default function ShareImageModal({ isOpen, onClose, verseData }) {
   const [currentThemeIndex, setCurrentThemeIndex] = useState(0);
-  const [fontSize, setFontSize] = useState(28);
+  const [fontSize, setFontSize] = useState(36);
+  const [renderedFontSize, setRenderedFontSize] = useState(36);
+  const [manualFontOverride, setManualFontOverride] = useState(false);
   const [fontColor, setFontColor] = useState('');
   const [textAlign, setTextAlign] = useState('center');
-  const [fontFamily, setFontFamily] = useState('');
-  const [isGenerating] = useState(false);
+  const [fontFamily, setFontFamily] = useState(FONTS_TA[0].value);
+  const [isRendering, setIsRendering] = useState(false);
   const [previewDataUrl, setPreviewDataUrl] = useState(null);
   const [previewBlob, setPreviewBlob] = useState(null);
+  const renderSeqRef = useRef(0);
 
-  
-  
   const activeTheme = THEMES[currentThemeIndex];
-  const { bookLocalized, chapter, verseNum, text, language, isMultiple } = verseData || {};
+  const { bookLocalized, chapter, verseNum, text, verses, verseCount, language, isMultiple } = verseData || {};
+  const resolvedVerseCount = verseCount || (Array.isArray(verses) ? verses.length : isMultiple ? 2 : 1);
 
-  // Inject Google Fonts dynamically
+  // Inject Google Fonts once and keep them cached in document.head for subsequent renders
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) return;
+    if (!document.getElementById('mtc-share-fonts-link')) {
       const link = document.createElement('link');
-      link.href = 'https://fonts.googleapis.com/css2?family=Catamaran:wght@400;700&family=Cormorant+Garamond:wght@400;700&family=Crimson+Text:wght@400;700&family=Hind+Madurai:wght@400;700&family=Libre+Baskerville:wght@400;700&family=Merriweather:wght@400;700&family=Mukta+Malar:wght@400;700&family=Noto+Sans+Tamil:wght@400;700&family=Noto+Serif+Tamil:wght@400;700&family=Playfair+Display:wght@400;700&display=swap';
+      link.id = 'mtc-share-fonts-link';
+      link.href = FONT_STYLESHEET_URL;
       link.rel = 'stylesheet';
       document.head.appendChild(link);
-      return () => { document.head.removeChild(link); };
     }
   }, [isOpen]);
 
   useEffect(() => {
     if (isOpen && language) {
-      if (language === 'en') {
-        setFontFamily(FONTS_EN[0].value);
-      } else {
-        setFontFamily(FONTS_TA[0].value);
-      }
+      setFontFamily(language === 'en' ? FONTS_EN[0].value : FONTS_TA[0].value);
     }
   }, [isOpen, language]);
 
-  // Reset to default max font size when verse changes, letting the canvasRenderer auto-fit it down if needed
+  // Reset to recommended size for selected verse count when modal opens or verse selection changes
   useEffect(() => {
     if (isOpen && text) {
-      setFontSize(36);
+      const recommended = getRecommendedFontSize(resolvedVerseCount);
+      setFontSize(recommended);
+      setRenderedFontSize(recommended);
+      setManualFontOverride(false);
     }
-  }, [isOpen, text]);
+  }, [isOpen, text, resolvedVerseCount]);
 
   useEffect(() => {
     if (isOpen) {
@@ -131,16 +132,24 @@ export default function ShareImageModal({ isOpen, onClose, verseData }) {
     return () => { document.body.style.overflow = 'unset'; };
   }, [isOpen]);
 
-
   const fontOptions = language === 'en' ? FONTS_EN : FONTS_TA;
-  const currentSizeIndex = SIZES.indexOf(fontSize);
+  const displayedSize = renderedFontSize || fontSize;
+
+  const handleStepFontSize = (direction) => {
+    const base = displayedSize;
+    const target = direction < 0
+      ? [...SIZES].reverse().find((s) => s < base) ?? SIZES[0]
+      : SIZES.find((s) => s > base) ?? SIZES[SIZES.length - 1];
+    setManualFontOverride(true);
+    setFontSize(target);
+  };
 
   const handleNextTheme = () => setCurrentThemeIndex((prev) => (prev + 1) % THEMES.length);
   const handlePrevTheme = () => setCurrentThemeIndex((prev) => (prev === 0 ? THEMES.length - 1 : prev - 1));
 
   const handleShare = async () => {
     if (!previewBlob) return;
-    
+
     try {
       const file = new File([previewBlob], `verse-${chapter}-${verseNum}.png`, { type: 'image/png' });
 
@@ -151,31 +160,30 @@ export default function ShareImageModal({ isOpen, onClose, verseData }) {
           text: `${bookLocalized} ${chapter}:${verseNum}`
         });
       } else {
-        handleDownload(); // fallback
+        handleDownload();
       }
     } catch (err) {
       console.error('Error sharing image:', err);
     }
   };
 
-  
   const handleDownload = async () => {
     if (!previewBlob) return;
-    
+
     try {
       const url = URL.createObjectURL(previewBlob);
       const a = document.createElement('a');
       a.href = url;
       a.download = `${bookLocalized}_${chapter}_${verseNum}.png`.replace(/\s+/g, '_');
-      
+
       if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream) {
-         a.target = '_blank';
+        a.target = '_blank';
       }
-      
+
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      
+
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (err) {
       console.error('Error downloading image:', err);
@@ -186,49 +194,56 @@ export default function ShareImageModal({ isOpen, onClose, verseData }) {
 
   useEffect(() => {
     if (!isOpen || !verseData) return;
-    
-    let isMounted = true;
+
+    const currentSeq = ++renderSeqRef.current;
+    const effectiveFont = fontFamily || (language === 'en' ? FONTS_EN[0].value : FONTS_TA[0].value);
+    setIsRendering(true);
+
     const generatePreview = async () => {
       try {
         const { blob, dataUrl, finalFontSize } = await renderVerseCanvas({
           width: 1080,
           height: 1080,
           theme: activeTheme,
-          fontFamily,
+          fontFamily: effectiveFont,
           fontSize,
+          minFontSize: manualFontOverride ? fontSize : 16,
           fontColor: finalColor,
           textAlign,
           bookLocalized,
           chapter,
           verseNum,
           text,
+          verses,
           language,
-          isMultiple
+          isMultiple,
         });
-        if (isMounted) {
-          setPreviewDataUrl(dataUrl);
-          setPreviewBlob(blob);
-          if (finalFontSize && finalFontSize !== fontSize) {
-            setFontSize(finalFontSize);
-          }
+
+        if (currentSeq !== renderSeqRef.current) return;
+        setPreviewDataUrl(dataUrl);
+        setPreviewBlob(blob);
+        if (finalFontSize) {
+          setRenderedFontSize(finalFontSize);
         }
       } catch (err) {
-        console.error("Preview generation failed:", err);
+        console.error('Preview generation failed:', err);
+      } finally {
+        if (currentSeq === renderSeqRef.current) {
+          setIsRendering(false);
+        }
       }
     };
-    
-    generatePreview();
-    return () => { isMounted = false; };
-  }, [isOpen, verseData, currentThemeIndex, fontFamily, fontSize, finalColor, textAlign, activeTheme, bookLocalized, chapter, verseNum, text, language, isMultiple]);
 
+    generatePreview();
+  }, [isOpen, verseData, currentThemeIndex, fontFamily, fontSize, manualFontOverride, finalColor, textAlign, activeTheme, bookLocalized, chapter, verseNum, text, verses, language, isMultiple]);
 
   if (!isOpen || !verseData) return null;
 
   const modalContent = (
     <div className="fixed inset-0 z-[999999] flex items-end md:items-center justify-center bg-black/80 backdrop-blur-sm animate-in fade-in duration-200 md:p-4">
-      
+
       <div className="w-full h-[92dvh] md:h-[90vh] md:max-h-[800px] md:max-w-5xl rounded-t-3xl md:rounded-3xl flex flex-col md:flex-row bg-[linear-gradient(180deg,#5B0E21,#3E0817)] overflow-hidden shadow-2xl relative">
-        
+
         {/* Header (Mobile Only) */}
         <div className="md:hidden flex items-center justify-between p-4 border-b border-[#D4AF37]/20 shrink-0 bg-black/20 backdrop-blur-md">
           <h3 className="font-bold text-lg text-white">{language === 'ta' ? 'வசனத்தைப் பகிர்' : 'Share Verse'}</h3>
@@ -243,8 +258,8 @@ export default function ShareImageModal({ isOpen, onClose, verseData }) {
           <div className="hidden md:flex absolute top-0 left-0 right-0 p-6 justify-between items-center z-20 pointer-events-none">
             <h3 className="font-bold text-2xl text-white/90 tracking-wide drop-shadow-md">{language === 'ta' ? 'வசனத்தைப் பகிர்' : 'Share Verse'}</h3>
           </div>
-          
-          {/* Square Card Wrapper */}
+
+          {/* Preview Card Wrapper */}
           <div className="relative w-full max-w-[360px] md:max-w-[450px] aspect-square flex flex-col items-center justify-center rounded-[24px] shadow-[0_20px_60px_rgba(0,0,0,0.35)] shrink-0 overflow-hidden mx-auto transition-all duration-300">
             {previewDataUrl ? (
               <img src={previewDataUrl} alt="Verse Preview" className="w-full h-full object-contain" />
@@ -259,7 +274,7 @@ export default function ShareImageModal({ isOpen, onClose, verseData }) {
 
         {/* Right / Bottom: Controls Panel (Scrollable) */}
         <div className="w-full md:w-[40%] flex-1 flex flex-col border-t md:border-t-0 md:border-l border-[#D4AF37]/25 bg-white/5 backdrop-blur-2xl relative z-10 shadow-[-10px_0_30px_rgba(0,0,0,0.2)] overflow-hidden">
-          
+
           {/* Desktop Close Button */}
           <div className="hidden md:flex justify-end p-4 shrink-0 border-b border-[#D4AF37]/10">
             <button onClick={onClose} className="p-2 rounded-full hover:bg-white/10 transition-colors text-white/70">
@@ -269,7 +284,7 @@ export default function ShareImageModal({ isOpen, onClose, verseData }) {
 
           {/* Scrollable Options List */}
           <div className="flex-1 overflow-y-auto resources-scrollbar p-5 md:p-8 space-y-6 md:space-y-8 pb-[120px]">
-            
+
             {/* Template Selector */}
             <div className="space-y-2">
               <label className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#D4AF37]/80">{language === 'ta' ? 'வார்ப்புரு' : 'Template'}</label>
@@ -281,16 +296,16 @@ export default function ShareImageModal({ isOpen, onClose, verseData }) {
                 <button onClick={handleNextTheme} className="p-3 rounded-xl hover:bg-white/10 transition-colors text-white/80"><ChevronRight size={20} /></button>
               </div>
             </div>
-            
+
             {/* Font Family */}
             <div className="space-y-2">
               <label className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#D4AF37]/80">{language === 'ta' ? 'எழுத்துரு' : 'Font Family'}</label>
-              <select 
-                value={fontFamily} 
+              <select
+                value={fontFamily}
                 onChange={(e) => setFontFamily(e.target.value)}
                 className="w-full p-3.5 bg-white/5 border border-[#D4AF37]/25 rounded-2xl text-sm font-medium text-white shadow-sm outline-none focus:ring-2 focus:ring-[#D4AF37]/50 transition-all appearance-none"
               >
-                {fontOptions.map(f => <option key={f.value} value={f.value} className="bg-[#5B0E21] text-white">{f.name}</option>)}
+                {fontOptions.map((f) => <option key={f.value} value={f.value} className="bg-[#5B0E21] text-white">{f.name}</option>)}
               </select>
             </div>
 
@@ -299,21 +314,21 @@ export default function ShareImageModal({ isOpen, onClose, verseData }) {
               <div className="flex-1 space-y-2">
                 <label className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#D4AF37]/80">{language === 'ta' ? 'எழுத்து அளவு' : 'Font Size'}</label>
                 <div className="flex items-center justify-between bg-white/5 border border-[#D4AF37]/25 rounded-2xl p-1.5 shadow-sm h-[52px]">
-                  <button onClick={() => setFontSize(SIZES[Math.max(0, currentSizeIndex - 1)])} disabled={currentSizeIndex === 0} className="p-2 hover:bg-white/10 rounded-xl disabled:opacity-30 text-white transition-colors">
+                  <button onClick={() => handleStepFontSize(-1)} disabled={displayedSize <= SIZES[0]} className="p-2 hover:bg-white/10 rounded-xl disabled:opacity-30 text-white transition-colors">
                     <span className="font-bold">A-</span>
                   </button>
-                  <span className="text-sm font-bold text-white">{fontSize}</span>
-                  <button onClick={() => setFontSize(SIZES[Math.min(SIZES.length - 1, currentSizeIndex + 1)])} disabled={currentSizeIndex === SIZES.length - 1} className="p-2 hover:bg-white/10 rounded-xl disabled:opacity-30 text-white transition-colors">
+                  <span className="text-sm font-bold text-white">{displayedSize}</span>
+                  <button onClick={() => handleStepFontSize(1)} disabled={displayedSize >= SIZES[SIZES.length - 1]} className="p-2 hover:bg-white/10 rounded-xl disabled:opacity-30 text-white transition-colors">
                     <span className="font-bold">A+</span>
                   </button>
                 </div>
               </div>
-              
+
               <div className="flex-1 space-y-2">
                 <label className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#D4AF37]/80">{language === 'ta' ? 'சீரமைப்பு' : 'Alignment'}</label>
                 <div className="flex items-center justify-between bg-white/5 border border-[#D4AF37]/25 rounded-2xl p-1.5 shadow-sm h-[52px]">
-                  {ALIGNMENTS.map(align => (
-                    <button 
+                  {ALIGNMENTS.map((align) => (
+                    <button
                       key={align.value}
                       onClick={() => setTextAlign(align.value)}
                       className={`p-2 rounded-xl transition-colors ${textAlign === align.value ? 'bg-[#D4AF37]/20 text-[#D4AF37]' : 'hover:bg-white/10 text-white/60'}`}
@@ -329,7 +344,7 @@ export default function ShareImageModal({ isOpen, onClose, verseData }) {
             <div className="space-y-2 pb-4">
               <label className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#D4AF37]/80">{language === 'ta' ? 'எழுத்து நிறம்' : 'Text Color'}</label>
               <div className="flex flex-wrap gap-3">
-                {COLORS.map(color => (
+                {COLORS.map((color) => (
                   <button
                     key={color.name}
                     onClick={() => setFontColor(color.value)}
@@ -337,39 +352,39 @@ export default function ShareImageModal({ isOpen, onClose, verseData }) {
                     className={`w-10 h-10 rounded-full border-2 shadow-sm transition-transform ${fontColor === color.value ? 'scale-110 border-[#D4AF37] ring-2 ring-[#D4AF37]/40' : 'border-white/10 hover:scale-105'}`}
                     style={{ backgroundColor: color.value || activeTheme.textColor }}
                   >
-                    {fontColor === color.value && <div className="w-full h-full flex items-center justify-center mix-blend-difference"><Check size={16} className="text-white opacity-80"/></div>}
+                    {fontColor === color.value && <div className="w-full h-full flex items-center justify-center mix-blend-difference"><Check size={16} className="text-white opacity-80" /></div>}
                   </button>
                 ))}
               </div>
             </div>
           </div>
 
-                    {/* Action Buttons (Sticky at Bottom) */}
+          {/* Action Buttons (Sticky at Bottom) */}
           <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6 border-t border-[#D4AF37]/25 shrink-0 bg-[linear-gradient(180deg,transparent,#3E0817_20%)] md:bg-black/10 flex gap-4">
-            <button 
+            <button
               onClick={handleShare}
-              disabled={isGenerating}
-              className="flex-1 bg-gradient-to-b from-[#7A0F24] to-[#5B0E21] hover:from-[#8B132A] hover:to-[#6B1127] border border-[#D4AF37]/30 text-white h-[48px] rounded-[14px] font-bold flex items-center justify-center gap-2 transition-all duration-[250ms] hover:-translate-y-[1px] disabled:opacity-70 text-[15px] shadow-[0_4px_10px_rgba(91,14,33,0.4)] hover:shadow-[0_6px_15px_rgba(212,175,55,0.3)] hover:text-[#D4AF37] group"
+              disabled={!previewBlob || isRendering}
+              className="flex-1 flex items-center justify-center gap-2.5 bg-white text-[#5B0E21] py-3.5 px-6 rounded-2xl font-bold shadow-lg hover:shadow-xl hover:bg-gray-50 active:scale-[0.98] transition-all text-[15px] disabled:opacity-50"
             >
-              {isGenerating ? <Loader2 size={18} className="animate-spin text-[#D4AF37]" /> : <Share2 size={18} className="text-[#D4AF37] group-hover:scale-110 transition-transform" />}
+              {isRendering ? <Loader2 size={20} className="animate-spin" /> : <Share2 size={20} />}
               {language === 'ta' ? 'பகிர்' : 'Share'}
             </button>
-            <button 
+
+            <button
               onClick={handleDownload}
-              disabled={isGenerating}
-              className="flex-1 bg-gradient-to-b from-[#7A0F24] to-[#5B0E21] hover:from-[#8B132A] hover:to-[#6B1127] border border-[#D4AF37]/30 text-white h-[48px] rounded-[14px] font-bold flex items-center justify-center gap-2 transition-all duration-[250ms] hover:-translate-y-[1px] disabled:opacity-70 text-[15px] shadow-[0_4px_10px_rgba(91,14,33,0.4)] hover:shadow-[0_6px_15px_rgba(212,175,55,0.3)] hover:text-[#D4AF37] group"
+              disabled={!previewBlob || isRendering}
+              className="flex-1 flex items-center justify-center gap-2.5 bg-[#D4AF37] text-[#3E0817] py-3.5 px-6 rounded-2xl font-bold shadow-lg hover:shadow-xl hover:bg-[#e0bc46] active:scale-[0.98] transition-all text-[15px] disabled:opacity-50"
             >
-              {isGenerating ? <Loader2 size={18} className="animate-spin text-[#D4AF37]" /> : <Download size={18} className="text-[#D4AF37] group-hover:scale-110 transition-transform" />}
+              <Download size={20} />
               {language === 'ta' ? 'பதிவிறக்கு' : 'Download'}
             </button>
           </div>
 
         </div>
-
       </div>
+
     </div>
   );
 
-  if (typeof document === 'undefined') return null;
   return createPortal(modalContent, document.body);
 }

@@ -6,8 +6,15 @@ import {
   Copy, ChevronDown, Minus, Plus, RotateCcw, X, Image,
 
 } from "lucide-react";
-import { toast } from 'react-toastify';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import ShareImageModal from "../components/ShareImageModal";
+import {
+  buildBibleVersionToken,
+  getAllOfflineBibles,
+  getOfflineBibleTranslation,
+  saveBibleTranslationSafely,
+} from "../services/offlineDb";
 
 // Tamil Book Names Mapping
 const tamilBookNames = {
@@ -30,6 +37,29 @@ const highlightText = (text, query) => {
 };
 
 const MOBILE_FONT_SIZES = [80, 90, 100, 110, 120];
+const MAX_SELECTED_VERSES = 5;
+
+const formatVerseReference = (verseNums) => {
+  if (!Array.isArray(verseNums) || verseNums.length === 0) return "";
+  const sorted = [...new Set(verseNums.map((v) => parseInt(v, 10)).filter((n) => !Number.isNaN(n)))].sort((a, b) => a - b);
+  if (sorted.length === 0) return verseNums.join(", ");
+
+  const ranges = [];
+  let start = sorted[0];
+  let end = sorted[0];
+
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i] === end + 1) {
+      end = sorted[i];
+    } else {
+      ranges.push(start === end ? `${start}` : `${start}-${end}`);
+      start = sorted[i];
+      end = sorted[i];
+    }
+  }
+  ranges.push(start === end ? `${start}` : `${start}-${end}`);
+  return ranges.join(", ");
+};
 
 const VerseItem = memo(({ verseNum, text, zoomLevel, fontIndex, isDark, onToggleSelect, isSelected, showActions, onCopyAction, onShareAction, isMobile, language }) => {
   const fontSizeCss = isMobile ? `${MOBILE_FONT_SIZES[fontIndex]}%` : `${22 * (zoomLevel / 100)}px`;
@@ -167,7 +197,7 @@ export default function Bible() {
     try {
       const saved = localStorage.getItem("bible-page-language");
       if (saved === "en" || saved === "ta") return saved;
-    } catch (e) {}
+    } catch (e) { }
     return "ta";
   });
 
@@ -175,7 +205,7 @@ export default function Bible() {
     setLanguage(newLang);
     try {
       localStorage.setItem("bible-page-language", newLang);
-    } catch (e) {}
+    } catch (e) { }
     // Scoped strictly to Bible page: do not alter global website language
   };
   const [fullBibleData, setFullBibleData] = useState({ en: null, ta: null });
@@ -205,9 +235,91 @@ export default function Bible() {
   const { isDarkMode, toggleTheme } = useTheme();
   const [chapterLoading, setChapterLoading] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [bibleToastBottom, setBibleToastBottom] = useState('calc(20px + env(safe-area-inset-bottom, 0px))');
 
   const contentRef = useRef(null);
   const chipsScrollRef = useRef(null);
+
+  const updateBibleToastBottom = useCallback(() => {
+    const defaultBottom = 'calc(20px + env(safe-area-inset-bottom, 0px))';
+    const fabContainer = document.querySelector('[data-scroll-to-top-container="true"]');
+    if (!fabContainer) {
+      setBibleToastBottom((prev) => (prev === defaultBottom ? prev : defaultBottom));
+      return;
+    }
+
+    const fabStyle = window.getComputedStyle(fabContainer);
+    const isFabVisible =
+      fabStyle.pointerEvents !== 'none' && parseFloat(fabStyle.opacity || '0') > 0.05;
+
+    if (!isFabVisible) {
+      setBibleToastBottom((prev) => (prev === defaultBottom ? prev : defaultBottom));
+      return;
+    }
+
+    const fabRect = fabContainer.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const toastWidth = Math.min(vw - 32, 400);
+    const toastLeft = (vw - toastWidth) / 2;
+    const toastRight = toastLeft + toastWidth;
+
+    const overlapsHorizontally =
+      toastRight + 12 > fabRect.left && toastLeft - 12 < fabRect.right;
+
+    if (!overlapsHorizontally) {
+      setBibleToastBottom((prev) => (prev === defaultBottom ? prev : defaultBottom));
+      return;
+    }
+
+    const toastEl = document.querySelector('.bible-toast-container .Toastify__toast');
+    const toastHeight = toastEl ? toastEl.getBoundingClientRect().height : 88;
+    const gap = 20;
+    const fabBottomFromViewport = vh - fabRect.bottom;
+    const fabTopFromViewport = vh - fabRect.top;
+
+    // If the floating button has pushed far enough above the bottom, toast fits safely below it
+    if (20 + toastHeight + gap <= fabBottomFromViewport) {
+      setBibleToastBottom((prev) => (prev === defaultBottom ? prev : defaultBottom));
+      return;
+    }
+
+    const raisedBottom = Math.min(
+      Math.ceil(fabTopFromViewport + gap),
+      Math.max(20, Math.floor(vh - toastHeight - 24))
+    );
+    const nextBottom = `${Math.max(20, raisedBottom)}px`;
+    setBibleToastBottom((prev) => (prev === nextBottom ? prev : nextBottom));
+  }, []);
+
+  useEffect(() => {
+    let rafId = null;
+    const scheduleUpdate = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        updateBibleToastBottom();
+      });
+    };
+
+    updateBibleToastBottom();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+
+    let observer = null;
+    const fabContainer = document.querySelector('[data-scroll-to-top-container="true"]');
+    if (fabContainer && typeof MutationObserver !== 'undefined') {
+      observer = new MutationObserver(scheduleUpdate);
+      observer.observe(fabContainer, { attributes: true, attributeFilter: ['style', 'class'] });
+    }
+
+    return () => {
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      if (observer) observer.disconnect();
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [updateBibleToastBottom]);
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 768);
@@ -221,19 +333,67 @@ export default function Bible() {
   }, [fontIndex]);
 
   useEffect(() => {
-    const fetchBibles = async () => {
+    let cancelled = false;
+
+    const loadBibles = async () => {
       setLoading(true);
       try {
-        const [enRes, taRes] = await Promise.all([
-          fetch("/data/bible-en.json"),
-          fetch("/data/bible-ta.json")
-        ]);
-        const enData = await enRes.json();
-        const taData = await taRes.json();
+        const offline = await getAllOfflineBibles();
+        if (cancelled) return;
 
+        let enData = offline.en;
+        let taData = offline.ta;
+
+        if (enData || taData) {
+          setFullBibleData({ en: enData, ta: taData });
+          const seedBook = Object.keys(taData || enData || {})[0];
+          if (seedBook) {
+            setSelectedBook(seedBook);
+            setSelectedChapter("1");
+          }
+          if (enData && taData) {
+            setLoading(false);
+            return;
+          }
+        }
+
+        if (typeof navigator !== "undefined" && !navigator.onLine) {
+          setLoading(false);
+          return;
+        }
+
+        const fetchTranslation = async (id, name, url) => {
+          const res = await fetch(url);
+          if (!res.ok) return null;
+          const json = await res.json();
+          const versionToken = buildBibleVersionToken(res.headers) || `ts-${Date.now()}`;
+
+          // Persist in background without delaying UI
+          saveBibleTranslationSafely({
+            translationId: id,
+            name,
+            version: versionToken,
+            etag: res.headers.get("etag") || "",
+            lastModified: res.headers.get("last-modified") || "",
+            contentLength: parseInt(res.headers.get("content-length") || "0", 10) || 0,
+            bibleJson: json,
+          }).catch(() => { });
+
+          return json;
+        };
+
+        const [fetchedEn, fetchedTa] = await Promise.all([
+          enData ? Promise.resolve(enData) : fetchTranslation("en", "English Bible", "/data/bible-en.json"),
+          taData ? Promise.resolve(taData) : fetchTranslation("ta", "Tamil Bible", "/data/bible-ta.json"),
+        ]);
+
+        if (cancelled) return;
+
+        enData = fetchedEn || enData;
+        taData = fetchedTa || taData;
         setFullBibleData({ en: enData, ta: taData });
 
-        const books = Object.keys(taData);
+        const books = Object.keys(taData || enData || {});
         if (books.length > 0) {
           setSelectedBook(books[0]);
           setSelectedChapter("1");
@@ -241,10 +401,26 @@ export default function Bible() {
       } catch (error) {
         console.error(error);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
-    fetchBibles();
+
+    loadBibles();
+
+    const handleBibleUpdated = async (event) => {
+      const id = event?.detail?.translationId;
+      if (!id) return;
+      const fresh = await getOfflineBibleTranslation(id).catch(() => null);
+      if (fresh && !cancelled) {
+        setFullBibleData((prev) => ({ ...prev, [id]: fresh }));
+      }
+    };
+
+    window.addEventListener("mtc-offline-bible-updated", handleBibleUpdated);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("mtc-offline-bible-updated", handleBibleUpdated);
+    };
   }, []);
 
   const bibleData = fullBibleData[language];
@@ -325,7 +501,7 @@ export default function Bible() {
   const handleBookChange = useCallback((newBook) => {
     setSelectedBook(newBook);
     setSelectedVerses([]);
-    const chaps = Object.keys(fullBibleData[language][newBook] || {}).sort((a, b) => parseInt(a) - parseInt(b));
+    const chaps = Object.keys(fullBibleData[language]?.[newBook] || {}).sort((a, b) => parseInt(a) - parseInt(b));
     handleChapterChange(chaps[0] || "1");
   }, [fullBibleData, language, handleChapterChange]);
 
@@ -419,8 +595,8 @@ export default function Bible() {
       if (bookIndex > 0) {
         const prevBook = booksList[bookIndex - 1];
         setSelectedBook(prevBook);
-        const prevBookChapters = Object.keys(bibleData[prevBook]).sort((a, b) => parseInt(a) - parseInt(b));
-        handleChapterChange(prevBookChapters[prevBookChapters.length - 1]);
+        const prevBookChapters = Object.keys(bibleData?.[prevBook] || {}).sort((a, b) => parseInt(a) - parseInt(b));
+        handleChapterChange(prevBookChapters[prevBookChapters.length - 1] || "1");
       }
     }
   }, [chaptersList, selectedChapter, booksList, selectedBook, bibleData, handleChapterChange]);
@@ -458,9 +634,18 @@ export default function Bible() {
       if (prev.includes(verseNum)) {
         return prev.filter(v => v !== verseNum);
       }
-      return [...prev, verseNum].sort((a, b) => parseInt(a) - parseInt(b));
+      if (prev.length >= MAX_SELECTED_VERSES) {
+        toast.info(
+          language === "ta"
+            ? "அதிகபட்சம் 5 வசனங்களை மட்டுமே தேர்ந்தெடுக்க முடியும்."
+            : "You can select up to 5 verses only.",
+          { toastId: `bible-max-verses-${language}`, position: "bottom-center", autoClose: 2500, hideProgressBar: true }
+        );
+        return prev;
+      }
+      return [...prev, verseNum].sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
     });
-  }, []);
+  }, [language]);
 
   const handleCopySelection = useCallback(() => {
     if (selectedVerses.length === 0) return;
@@ -495,16 +680,24 @@ export default function Bible() {
   const handleShareImage = useCallback(() => {
     if (selectedVerses.length === 0) return;
 
+    const orderedVerses = [...selectedVerses]
+      .slice(0, MAX_SELECTED_VERSES)
+      .sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+
+    const verseEntries = orderedVerses
+      .filter((v) => currentVerses[v] !== undefined)
+      .map((v) => ({ verseNum: String(v), text: currentVerses[v] }));
+
+    if (verseEntries.length === 0) return;
+
     let textToShare = "";
-    if (selectedVerses.length === 1) {
-      textToShare = currentVerses[selectedVerses[0]];
+    if (verseEntries.length === 1) {
+      textToShare = verseEntries[0].text;
     } else {
-      textToShare = selectedVerses.map(v => `${v}. ${currentVerses[v]}`).join('\n\n');
+      textToShare = verseEntries.map((entry) => `${entry.verseNum}. ${entry.text}`).join('\n\n');
     }
 
-    const verseRef = selectedVerses.length > 1
-      ? `${selectedVerses[0]}-${selectedVerses[selectedVerses.length - 1]}`
-      : selectedVerses[0];
+    const verseRef = formatVerseReference(verseEntries.map((e) => e.verseNum));
 
     setVerseToShare({
       bookEn: selectedBook,
@@ -512,8 +705,10 @@ export default function Bible() {
       chapter: selectedChapter,
       verseNum: verseRef,
       text: textToShare,
+      verses: verseEntries,
+      verseCount: verseEntries.length,
       language: language,
-      isMultiple: selectedVerses.length > 1
+      isMultiple: verseEntries.length > 1
     });
     setShareModalOpen(true);
     setSelectedVerses([]);
@@ -806,6 +1001,14 @@ export default function Bible() {
         verseData={verseToShare}
       />
 
+      <ToastContainer
+        className="bible-toast-container"
+        position="bottom-center"
+        autoClose={2500}
+        hideProgressBar
+        newestOnTop
+        style={{ '--bible-toast-bottom': bibleToastBottom }}
+      />
 
     </div>
   );

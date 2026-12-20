@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { LanguageProvider } from "./context/LanguageContext";
 import { ConfirmProvider } from "./context/ConfirmContext";
@@ -7,6 +7,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import FaviconManager from "./components/FaviconManager";
 import PWAInstallPrompt from "./components/PWAInstallPrompt";
 import WakeBackend from "./components/WakeBackend";
+import { initOfflineSync } from "./services/offlineSync";
 
 const Home = lazy(() => import("./pages/Home"));
 const Login = lazy(() => import("./pages/Login"));
@@ -58,6 +59,10 @@ const PageLoader = () => (
 );
 
 export default function App() {
+  useEffect(() => {
+    initOfflineSync();
+  }, []);
+
   return (
     <LanguageProvider>
       <ThemeProvider>
